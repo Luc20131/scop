@@ -123,8 +123,8 @@ impl Mesh {
         shader.use_prog();
         self.vao.bind();
         self.vbo.bind();
-        shader.set_float("light.linear", 0.007);
-        shader.set_float("light.quadratic", 0.000007);
+        shader.set_float("light.linear", 0.05);
+        shader.set_float("light.quadratic", 0.0000007);
         shader.set_float("light.ambientStrength", self.material.ambient_color().red);
         shader.set_float("light.specularStrength", self.material.specular_color().red);
         shader.set_float("material.d", self.material.d);

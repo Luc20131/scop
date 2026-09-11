@@ -39,8 +39,8 @@ fn main() -> Result<(), String> {
         let mut light = Light::new(shaders.clone());
         light.change_light_color(RGB {
             red: 0.7,
-            green: 0.7,
-            blue: 0.7,
+            green: 0.6,
+            blue: 0.5,
         });
         println!(
             "Obj vertex : {}\nMtl files nb: {}",
@@ -57,7 +57,7 @@ fn main() -> Result<(), String> {
 
         let mut camera: Camera = Camera::new();
         camera.set_pos(Vec3 {
-            x: 0.0,
+            x: pos_offset.x * scaling,
             y: 0.0,
             z: pos_offset.z * scaling,
         });
@@ -92,8 +92,10 @@ fn main() -> Result<(), String> {
                 gl::ClearColor(0.0, 0.0, 0.0, 1.0);
                 gl::Clear(gl::COLOR_BUFFER_BIT | gl::DEPTH_BUFFER_BIT);
             }
+
+            //
             let mut transform: Matrix4<f32> = Matrix4::identity();
-            transform.translate(pos_offset.x, pos_offset.y, pos_offset.z);
+            // transform.translate(pos_offset.x, pos_offset.y, pos_offset.z);
             transform = transform.scale(scaling);
 
             let light_transform = transform.clone();
@@ -103,6 +105,7 @@ fn main() -> Result<(), String> {
             light_shader.set_matrix4("projection", proj.clone());
             light_shader.set_matrix4("view", camera.view.clone());
             light_shader.set_matrix4("transform", light_transform.clone());
+            //
 
             if *(window.keys_state.get(&Key::V).unwrap()) {
                 model.render_type = gl::POINT;
@@ -121,7 +124,9 @@ fn main() -> Result<(), String> {
                 window.keys_state.entry(Key::KpSubtract).insert_entry(false);
                 _index -= 1;
             }
-            // light.draw();
+
+            //
+            light.draw(camera.pos.clone());
             model.draw(&mut light_shader, camera.pos.clone());
 
             shaders.use_prog();
@@ -130,6 +135,7 @@ fn main() -> Result<(), String> {
             shaders.set_matrix4("view", camera.view.clone());
             shaders.set_matrix4("transform", transform.clone());
             shaders.set_matrix4("projection", proj.clone());
+            //
 
             time = window.update_title(time);
             window.update();

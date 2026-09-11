@@ -67,7 +67,6 @@ void main()
 
 
     if (TexMode == 1) {
-
         FragColor = vec4(result, 1.0) * vec4(0.2, 0.2, 0.2, 1.0);
         vec4 color_tex = texture(diffuseTexture, TexCoord);
         vec4 alpha_tex;
