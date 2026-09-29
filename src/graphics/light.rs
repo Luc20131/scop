@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use crate::{
-    graphics::{camera::Camera, mesh::Mesh, model::Model, shaders::Shader},
+    graphics::{camera::Camera, model::Model, shaders::Shader},
     math::{matrix::Matrix4, vec3::Vec3},
     parsers::{mtl_parser::RGB, obj_parser::ObjFile},
 };

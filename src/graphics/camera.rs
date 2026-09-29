@@ -1,6 +1,6 @@
-use std::collections::HashMap;
+use std::collections::HashSet;
 
-use glfw::{GamepadAxis, GamepadState, Joystick, Key};
+use glfw::{GamepadAxis, Joystick, Key};
 
 use crate::graphics::window::Window;
 use crate::math::math_utils::radians;
@@ -37,18 +37,6 @@ pub struct Camera {
 impl Camera {
     /// init Camera at (0.0, 0.0, 0.0)
     pub fn new(window: &mut Window) -> Self {
-        window.keys_state.insert(Key::W, false);
-        window.keys_state.insert(Key::S, false);
-        window.keys_state.insert(Key::A, false);
-        window.keys_state.insert(Key::D, false);
-        window.keys_state.insert(Key::Space, false);
-        window.keys_state.insert(Key::LeftShift, false);
-        window.keys_state.insert(Key::Right, false);
-        window.keys_state.insert(Key::Left, false);
-        window.keys_state.insert(Key::Up, false);
-        window.keys_state.insert(Key::Down, false);
-        window.keys_state.insert(Key::Z, false);
-        window.keys_state.insert(Key::X, false);
         Camera {
             pos: Vec3::new(0.0, 0.0, 1.0),
             front: Vec3::new(0.0, 0.0, -1.0),
@@ -125,13 +113,8 @@ impl Camera {
         self.rotate_cam(angles);
     }
 
-    pub fn input_check(
-        &mut self,
-        keys_state: &HashMap<Key, bool>,
-        joystick: Joystick,
-        delta_time: f32,
-    ) {
-        if *(keys_state.get(&self.binding.backward).unwrap()) {
+    pub fn input_check(&mut self, keys_state: &HashSet<Key>, joystick: Joystick, delta_time: f32) {
+        if keys_state.contains(&self.binding.backward) {
             self.pos.z += self.speed * delta_time;
         } else if joystick.is_present() {
             let right_x = joystick.get_axes()[GamepadAxis::AxisLeftY as usize];
@@ -140,7 +123,7 @@ impl Camera {
             }
         }
 
-        if *(keys_state.get(&self.binding.forward).unwrap()) {
+        if keys_state.contains(&self.binding.forward) {
             self.pos.z -= self.speed * delta_time;
         } else if joystick.is_present() {
             let right_x = joystick.get_axes()[GamepadAxis::AxisLeftY as usize];
@@ -148,13 +131,13 @@ impl Camera {
                 self.pos.z -= self.speed * delta_time;
             }
         }
-        if *(keys_state.get(&self.binding.down).unwrap()) {
+        if keys_state.contains(&self.binding.down) {
             self.pos.y -= self.speed * delta_time;
         }
-        if *(keys_state.get(&self.binding.up).unwrap()) {
+        if keys_state.contains(&self.binding.up) {
             self.pos.y += self.speed * delta_time;
         }
-        if *(keys_state.get(&self.binding.left).unwrap()) {
+        if keys_state.contains(&self.binding.left) {
             self.pos.x += self.speed * delta_time;
         } else if joystick.is_present() {
             let right_x = joystick.get_axes()[GamepadAxis::AxisLeftX as usize];
@@ -162,7 +145,7 @@ impl Camera {
                 self.pos.x += self.speed * delta_time;
             }
         }
-        if *(keys_state.get(&self.binding.right).unwrap()) {
+        if keys_state.contains(&self.binding.right) {
             self.pos.x -= self.speed * delta_time;
         } else if joystick.is_present() {
             let right_x = joystick.get_axes()[GamepadAxis::AxisLeftX as usize];
@@ -170,7 +153,7 @@ impl Camera {
                 self.pos.x -= self.speed * delta_time;
             }
         }
-        if *(keys_state.get(&self.binding.rotate_right_y).unwrap()) {
+        if keys_state.contains(&self.binding.rotate_right_y) {
             self.yaw -= self.speed * delta_time;
         } else if joystick.is_present() {
             let right_y = joystick.get_axes()[GamepadAxis::AxisRightX as usize];
@@ -178,7 +161,7 @@ impl Camera {
                 self.yaw += self.speed * delta_time;
             }
         }
-        if *(keys_state.get(&self.binding.rotate_left_y).unwrap()) {
+        if keys_state.contains(&self.binding.rotate_left_y) {
             self.yaw += self.speed * delta_time;
         } else if joystick.is_present() {
             let right_y = joystick.get_axes()[GamepadAxis::AxisRightX as usize];
@@ -186,10 +169,10 @@ impl Camera {
                 self.yaw -= self.speed * delta_time;
             }
         }
-        if *(keys_state.get(&self.binding.rotate_right_z).unwrap()) {
+        if keys_state.contains(&self.binding.rotate_right_z) {
             self.pitch -= self.speed * delta_time;
         }
-        if *(keys_state.get(&self.binding.rotate_left_z).unwrap()) {
+        if keys_state.contains(&self.binding.rotate_left_z) {
             self.pitch += self.speed * delta_time;
         }
     }
