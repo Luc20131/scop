@@ -5,6 +5,7 @@ use gl::types::{GLfloat, GLsizei};
 use crate::graphics::gl_wrapper::{BufferObject, Vao, VertexAttribute};
 use crate::graphics::shaders::Shader;
 use crate::graphics::texture::Texture;
+use crate::math::matrix::Matrix4;
 use crate::math::vec3::Vec3;
 use crate::parsers::mtl_parser::Material;
 
@@ -28,6 +29,7 @@ pub struct Mesh {
     pub vertices: Vec<f32>,
     pub faces: Vec<Face>,
     pub smoothing: u8,
+    pub transform_matrix: Matrix4<f32>,
     vao: Vao,
     vbo: BufferObject,
     ebo: BufferObject,
@@ -46,6 +48,7 @@ impl Default for Mesh {
             vao: Vao::new(),
             vbo: BufferObject::new(gl::ARRAY_BUFFER, gl::STATIC_DRAW),
             ebo: BufferObject::new(gl::ELEMENT_ARRAY_BUFFER, gl::STATIC_DRAW),
+            transform_matrix: Matrix4::identity(),
         }
     }
 }
@@ -63,6 +66,7 @@ impl Mesh {
             vao: Vao::new(),
             vbo: BufferObject::new(gl::ARRAY_BUFFER, gl::STATIC_DRAW),
             ebo: BufferObject::new(gl::ELEMENT_ARRAY_BUFFER, gl::STATIC_DRAW),
+            transform_matrix: Matrix4::identity(),
         }
     }
 
@@ -116,6 +120,7 @@ impl Mesh {
             (8 * mem::size_of::<GLfloat>()) as *const _,
         );
         color_attribute.enable();
+
         self.vao.unbind();
     }
 
@@ -123,13 +128,12 @@ impl Mesh {
         shader.use_prog();
         self.vao.bind();
         self.vbo.bind();
-        shader.set_float("light.linear", 0.05);
-        shader.set_float("light.quadratic", 0.0000007);
+        shader.set_float("light.linear", 0.002);
+        shader.set_float("light.quadratic", 0.000000007);
         shader.set_float("light.ambientStrength", self.material.ambient_color().red);
         shader.set_float("light.specularStrength", self.material.specular_color().red);
         shader.set_float("material.d", self.material.d);
         shader.set_vec3("viewPos", &cam_pos.as_array());
-
         unsafe {
             if toggle_texture_mode(false) {
                 shader.set_int("aTexMode", 1);

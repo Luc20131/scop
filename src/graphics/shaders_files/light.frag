@@ -1,7 +1,7 @@
 #version 330 core
 out vec4 FragColor;
 
-flat in float ourColor;
+// flat in float ourColor;
 in vec2 TexCoord;
 in vec3 Normal;
 
@@ -67,7 +67,7 @@ void main()
 
 
     if (TexMode == 1) {
-        FragColor = vec4(result, 1.0) * vec4(0.2, 0.2, 0.2, 1.0);
+        // FragColor = vec4(result, 1.0) * vec4(0.2, 0.2, 0.2, 1.0);
         vec4 color_tex = texture(diffuseTexture, TexCoord);
         vec4 alpha_tex;
         if (has_alpha_tex == 1) {

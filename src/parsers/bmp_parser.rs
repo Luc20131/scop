@@ -50,7 +50,7 @@ struct DibHeader {
     alpha_channel_bitmask: u32,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 #[allow(unused)]
 #[repr(C)]
 pub struct BGRA {
@@ -62,16 +62,16 @@ pub struct BGRA {
 
 pub type Pixel = BGRA;
 
-impl Default for Pixel {
-    fn default() -> Self {
-        Self {
-            blue: 0,
-            green: 0,
-            red: 0,
-            alpha: 0,
-        }
-    }
-}
+// impl Default for Pixel {
+//     fn default() -> Self {
+//         Self {
+//             blue: 0,
+//             green: 0,
+//             red: 0,
+//             alpha: 0,
+//         }
+//     }
+// }
 
 #[repr(C)]
 #[derive(Debug)]
@@ -101,7 +101,7 @@ pub fn image_loader(path: &Path, flag: u32) -> Result<BmpImage, BmpError> {
     let header = parse_header(&file)?;
 
     let dib_header: DibHeader = parse_dib(&file)?;
-    let mut colors_list: Vec<Pixel> = vec![];
+    // let mut colors_list: Vec<Pixel> = vec![];
     let mut img_pixels: Vec<BGRA> = vec![];
     if dib_header.bits_per_pixel < 16 {
         return Err(BmpError::UnsupportedBpp(dib_header.bits_per_pixel));
@@ -188,9 +188,9 @@ fn parse_pixel(
 ) -> Result<Vec<Pixel>, BmpError> {
     file.seek(SeekFrom::Start(offset as u64))?;
     let width = dib_header.width;
-    let height: i32 = (dib_header.height as i32).abs();
+    let height: i32 = dib_header.height.abs();
     let bytes_per_px: usize = dib_header.bits_per_pixel as usize / 8;
-    let row_size: usize = (width as usize * dib_header.bits_per_pixel as usize + 31) / 32 * 4;
+    let row_size: usize = (width as usize * dib_header.bits_per_pixel as usize).div_ceil(32) * 4;
 
     let is_mirrored = dib_header.height > 0;
 
@@ -205,17 +205,16 @@ fn parse_pixel(
         };
         for col in 0..width as usize {
             let px_offset: usize = col * bytes_per_px;
-            let alpha;
-            if bytes_per_px <= 3 {
-                alpha = 255;
+            let alpha = if bytes_per_px <= 3 {
+                255
             } else {
-                alpha = row_buf[px_offset + 3];
-            }
+                row_buf[px_offset + 3]
+            };
             let mut px = Pixel {
                 blue: row_buf[px_offset],
                 green: row_buf[px_offset + 1],
                 red: row_buf[px_offset + 2],
-                alpha: alpha,
+                alpha,
             };
             if flag == TEXTURE_ALPHA_TYPE {
                 px.alpha = px.red;
@@ -257,8 +256,8 @@ fn parse_px_from_color_table(
 ) -> Result<Vec<BGRA>, BmpError> {
     file.seek(SeekFrom::Start(offset as u64))?;
     let width = dib_header.width;
-    let height: i32 = (dib_header.height as i32).abs();
-    let row_size: usize = (width as usize * dib_header.bits_per_pixel as usize + 31) / 32 * 4;
+    let height: i32 = dib_header.height.abs();
+    let row_size: usize = (width as usize * dib_header.bits_per_pixel as usize).div_ceil(32) * 4;
     let is_mirrored = dib_header.height > 0;
     let mut row_buf = vec![0u8; row_size];
     let mut pixels: Vec<BGRA> = vec![BGRA::default(); (width as usize) * (height as usize)];
@@ -271,7 +270,7 @@ fn parse_px_from_color_table(
             row
         };
 
-        for col in 0..width as usize {
+        for (col, _item) in row_buf.iter().enumerate().take(width as usize) {
             let color_index: usize = (row_buf[col]) as usize;
             let pixel_index = dst_row * (width as usize) + col;
             pixels[pixel_index] = color_table
@@ -289,12 +288,10 @@ fn parse_px_from_color_table(
 
 fn u32_to_bgra(value: u32) -> BGRA {
     let oui = value.to_le_bytes();
-    let color = BGRA {
+    BGRA {
         blue: oui[0],
         green: oui[1],
         red: oui[2],
         alpha: 255,
-    };
-
-    color
+    }
 }

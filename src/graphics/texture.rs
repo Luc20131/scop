@@ -24,7 +24,7 @@ impl Texture {
                 unsafe {
                     gl::GenTextures(1, &mut id);
                 }
-                return Self {
+                Self {
                     id,
                     name: path.file_name().unwrap_or_default().to_os_string(),
                     width: img.width(),
@@ -32,12 +32,12 @@ impl Texture {
                     data: img.img_pixels,
                     type_: "undefined".to_string(),
                     is_set: false,
-                };
+                }
             }
             Err(error) => {
                 dbg!(error);
                 println!("Error texture");
-                return Self::default();
+                Self::default()
             }
         }
     }
@@ -46,7 +46,7 @@ impl Texture {
         if self.is_set {
             return;
         }
-        println!("Setup texture {}: {}", self.id, self.name.display());
+        // println!("Setup texture {}: {}", self.id, self.name.display());
         self.is_set = true;
         unsafe {
             gl::BindTexture(gl::TEXTURE_2D, self.id);
@@ -55,7 +55,7 @@ impl Texture {
                 0,
                 gl::RGBA as i32,
                 self.width as i32,
-                self.height as i32,
+                self.height,
                 0,
                 gl::BGRA,
                 gl::UNSIGNED_BYTE,

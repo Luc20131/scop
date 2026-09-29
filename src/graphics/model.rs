@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
 use crate::{
-    graphics::{mesh::Mesh, shaders::Shader, texture::Texture},
-    math::vec3::Vec3,
+    graphics::{camera::Camera, mesh::Mesh, shaders::Shader, texture::Texture},
+    math::matrix::Matrix4,
     parsers::mtl_parser::{Material, MtlFile},
 };
 
@@ -14,6 +14,7 @@ pub struct Model {
     pub mtl_file: Vec<MtlFile>,
     pub materials: HashMap<String, Material>,
     pub render_type: u32,
+    pub transform_matrix: Matrix4<f32>,
 }
 
 impl Default for Model {
@@ -24,14 +25,20 @@ impl Default for Model {
             mtl_file: vec![],
             render_type: gl::TRIANGLES,
             materials: HashMap::new(),
+            transform_matrix: Matrix4::identity(),
         }
     }
 }
 
 impl Model {
-    pub fn draw(&self, shader: &mut Shader, cam_pos: Vec3) {
+    pub fn draw(&mut self, shader: &mut Shader, camera: &Camera, proj_matrix: Matrix4<f32>) {
+        shader.use_prog();
+        self.transform_matrix.scale(0.01);
+        shader.set_matrix4("transform", self.transform_matrix.clone());
+        shader.set_matrix4("view", camera.view.clone());
+        shader.set_matrix4("projection", proj_matrix);
         for mesh in &self.meshes {
-            mesh.draw(self.render_type, shader, cam_pos.clone());
+            mesh.draw(self.render_type, shader, camera.pos.clone());
         }
     }
 }

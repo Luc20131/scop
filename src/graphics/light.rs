@@ -1,15 +1,15 @@
 use std::path::Path;
 
 use crate::{
-    graphics::{mesh::Mesh, shaders::Shader},
-    math::vec3::Vec3,
+    graphics::{camera::Camera, mesh::Mesh, model::Model, shaders::Shader},
+    math::{matrix::Matrix4, vec3::Vec3},
     parsers::{mtl_parser::RGB, obj_parser::ObjFile},
 };
 
 #[derive(Debug, Clone)]
 pub struct Light {
     color: RGB,
-    mesh: Mesh,
+    model: Model,
     pub pos: Vec3,
     shader: Shader,
     directionnal: bool,
@@ -18,28 +18,24 @@ pub struct Light {
 
 impl Light {
     pub fn new(shader: Shader) -> Self {
-        let mut res = Self {
+        Self {
             color: RGB::default(),
             pos: Vec3::new(100.0, 10.0, 100.0),
-            mesh: Mesh::default(),
+            model: ObjFile::new(Path::new(
+                "resources/edison-light-bulb/source/bolb/bolb.obj",
+            ))
+            .unwrap()
+            .model,
+            // mesh: Mesh::default(),
             shader,
             directionnal: false,
             dir: Vec3::new(0.0, -1.0, -1.0),
-        };
-
-        res.mesh = ObjFile::new(Path::new(
-            "resources/edison-light-bulb/source/bolb/bolb.obj",
-        ))
-        .unwrap()
-        .model
-        .meshes[0]
-            .clone();
-        res.mesh.setup_mesh();
-        res
+        }
     }
 
-    pub fn draw(&mut self, cam_pos: Vec3) {
-        self.mesh.draw(gl::TRIANGLES, &mut self.shader, cam_pos);
+    pub fn draw(&mut self, camera: &Camera, mut proj_matrix: Matrix4<f32>) {
+        proj_matrix.translate(self.pos.x, self.pos.y, self.pos.z);
+        self.model.draw(&mut self.shader, camera, proj_matrix);
     }
 
     pub fn color(&self) -> RGB {

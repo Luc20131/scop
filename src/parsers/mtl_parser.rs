@@ -215,15 +215,14 @@ impl MtlFile {
                         let oui = &words.next().unwrap_or_default();
                         if let Some(parent_file) = self.path.parent() {
                             let path = Path::new(oui);
-                            let relative: String = String::from(
+                            let relative: String =
                                 parent_file.to_str().unwrap_or_default().to_string().clone()
                                     + "/"
                                     + path
                                         .file_name()
                                         .unwrap_or_default()
                                         .to_str()
-                                        .unwrap_or_default(),
-                            );
+                                        .unwrap_or_default();
                             mtl.map_d = Texture::new(Path::new(&relative), TEXTURE_ALPHA_TYPE);
                             mtl.map_d.type_ = "alpha".to_string();
                         }
@@ -232,15 +231,14 @@ impl MtlFile {
                         let oui = &words.next().unwrap_or_default();
                         if let Some(parent_file) = self.path.parent() {
                             let path = Path::new(oui);
-                            let relative: String = String::from(
+                            let relative: String =
                                 parent_file.to_str().unwrap_or_default().to_string().clone()
                                     + "/"
                                     + path
                                         .file_name()
                                         .unwrap_or_default()
                                         .to_str()
-                                        .unwrap_or_default(),
-                            );
+                                        .unwrap_or_default();
                             mtl.map_kd = Texture::new(Path::new(&relative), 0);
                             mtl.map_kd.type_ = "diffuse".to_string();
                         }
@@ -249,15 +247,14 @@ impl MtlFile {
                         let oui = &words.next().unwrap_or_default();
                         if let Some(parent_file) = self.path.parent() {
                             let path = Path::new(oui);
-                            let relative: String = String::from(
+                            let relative: String =
                                 parent_file.to_str().unwrap_or_default().to_string().clone()
                                     + "/"
                                     + path
                                         .file_name()
                                         .unwrap_or_default()
                                         .to_str()
-                                        .unwrap_or_default(),
-                            );
+                                        .unwrap_or_default();
                             mtl.map_ka = Texture::new(Path::new(&relative), 0);
                             mtl.map_ka.type_ = "ambient".to_string();
                         }
@@ -266,15 +263,14 @@ impl MtlFile {
                         let oui = &words.next().unwrap_or_default();
                         if let Some(parent_file) = self.path.parent() {
                             let path = Path::new(oui);
-                            let relative: String = String::from(
+                            let relative: String =
                                 parent_file.to_str().unwrap_or_default().to_string().clone()
                                     + "/"
                                     + path
                                         .file_name()
                                         .unwrap_or_default()
                                         .to_str()
-                                        .unwrap_or_default(),
-                            );
+                                        .unwrap_or_default();
                             mtl.map_bump = Texture::new(Path::new(&relative), 0);
                             mtl.map_bump.type_ = "normal".to_string();
                         }

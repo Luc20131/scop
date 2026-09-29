@@ -1,7 +1,16 @@
-use glfw::{Action, Context, Key, MouseButton, SwapInterval, WindowEvent};
-use std::collections::HashMap;
+use gl::SIMULTANEOUS_TEXTURE_AND_DEPTH_TEST;
+use glfw::{
+    Action, Context, GamepadAxis,
+    GamepadButton::{self, ButtonA, ButtonB},
+    GamepadState, Joystick, Key, MouseButton, SwapInterval, WindowEvent,
+    ffi::{
+        GLFW_GAMEPAD_BUTTON_A, GLFWgamepadstate, GLFWjoystickfun, glfwGetGamepadState,
+        glfwJoystickPresent, glfwSetJoystickCallback,
+    },
+};
+use std::{collections::HashMap, f32::consts::PI};
 
-use crate::graphics::mesh::toggle_texture_mode;
+use crate::{graphics::mesh::toggle_texture_mode, math::matrix::Matrix4};
 
 pub struct MouseState {
     pub mouse_buttons: HashMap<MouseButton, bool>,
@@ -15,6 +24,9 @@ pub struct Window {
     frame_count: u32,
     pub keys_state: HashMap<Key, bool>,
     pub mouse_state: MouseState,
+    pub joystick: Joystick,
+    pub ratio: f32,
+    pub proj_matrix: Matrix4<f32>,
 }
 
 impl Window {
@@ -27,27 +39,24 @@ impl Window {
         window.set_framebuffer_size_polling(true);
         window.set_key_polling(true);
         window.set_cursor_pos_polling(true);
+        let joystick = glfw.get_joystick(glfw::JoystickId::Joystick1);
+        glfw.set_joystick_callback(|joystick_id, event| match event {
+            glfw::JoystickEvent::Connected => println!("Manette {:?} connectée", joystick_id),
+            glfw::JoystickEvent::Disconnected => println!("Manette {:?} déconnectée", joystick_id),
+        });
         Window {
             glfw,
             window_handle: window,
             events,
             frame_count: 0,
             keys_state: HashMap::from([
-                (Key::D, false),
-                (Key::A, false),
-                (Key::W, false),
-                (Key::S, false),
                 (Key::Q, false),
                 (Key::E, false),
                 (Key::R, false),
                 (Key::V, false),
-                (Key::B, false),
+                (Key::B, true),
                 (Key::N, false),
                 (Key::T, false),
-                (Key::Left, false),
-                (Key::Right, false),
-                (Key::Space, false),
-                (Key::LeftShift, false),
                 (Key::Kp4, false),
                 (Key::Kp6, false),
                 (Key::KpAdd, false),
@@ -61,6 +70,14 @@ impl Window {
                 ]),
                 cursor_pos: (0.0, 0.0),
             },
+            joystick: joystick,
+            ratio: width as f32 / height as f32,
+            proj_matrix: Matrix4::<f32>::perspective(
+                width as f32 / height as f32,
+                PI / 2.0,
+                0.1,
+                1000.0,
+            ),
         }
     }
 
@@ -88,7 +105,10 @@ impl Window {
         for (_, event) in glfw::flush_messages(&self.events) {
             match event {
                 glfw::WindowEvent::FramebufferSize(width, height) => unsafe {
-                    gl::Viewport(0, 0, width, height)
+                    gl::Viewport(0, 0, width, height);
+                    self.ratio = width as f32 / height as f32;
+                    self.proj_matrix =
+                        Matrix4::<f32>::perspective(self.ratio, PI / 2.0, 0.1, 1000.0)
                 },
                 glfw::WindowEvent::Key(Key::Escape, _, Action::Press, _) => {
                     self.window_handle.set_should_close(true)
@@ -218,9 +238,32 @@ impl Window {
                 glfw::WindowEvent::Key(Key::KpSubtract, _, Action::Release, _) => {
                     self.keys_state.entry(Key::KpSubtract).insert_entry(false);
                 }
-                _ => {}
+
+                _ => {
+                    // println!("{:?}", event);
+                }
             }
+
+            // let joystick = self.glfw.get_joystick(glfw::JoystickId::Joystick1);
+
+            // unsafe {
+            // if self.joystick.is_present() {
+            //     if self.joystick.is_gamepad() {
+            //         println!("Gamepad : {:?}", self.joystick.get_gamepad_state());
+            //     }
+            // }
+            // }
         }
+        // let joystick = self.glfw.get_joystick(glfw::JoystickId::Joystick1);
+        // println!("{:?}", self.joystick.get_buttons());
+        // if self.joystick.is_present() {
+        // if self.joystick.is_gamepad() {
+        // let state = self.joystick.get_axes();
+
+        // println!("{:?}", state[GamepadAxis::AxisRightX as usize]);
+
+        // }
+        // }
     }
 
     pub fn get_time(&mut self) -> f64 {
