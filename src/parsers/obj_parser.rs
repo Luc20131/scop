@@ -1,7 +1,7 @@
 use std::{
     collections::HashMap,
     fs::read_to_string,
-    io::{self},
+    io::Error,
     path::{Path, PathBuf},
     vec,
 };
@@ -10,6 +10,7 @@ use crate::{
     graphics::{
         mesh::{Face, FaceElem, Mesh, TexCoord},
         model::Model,
+        texture::Texture,
     },
     math::vec3::Vec3,
     parsers::mtl_parser::Material,
@@ -31,13 +32,20 @@ pub struct ObjFile {
 }
 
 impl ObjFile {
-    pub fn new(path: &Path) -> Option<Self> {
+    pub fn new(path: &Path) -> Result<Self, &str> {
+        if let Some(ext) = path.extension() {
+            if ext != "obj" {
+                return Err("Extension error");
+            }
+        } else {
+            return Err("File without extension");
+        }
         println!("Loading {}...", path.display());
         let content = match read_file(&path.to_path_buf()) {
             Ok(content) => content,
             Err(err) => {
                 eprintln!("{}", err);
-                return None;
+                return Err("failed to read file content");
             }
         };
         let mut obj = ObjFile {
@@ -57,7 +65,7 @@ impl ObjFile {
         };
         obj.parse(content);
         obj.modelise();
-        Some(Self {
+        Ok(Self {
             name: obj.name,
             path: obj.path,
             vertex: obj.vertex,
@@ -203,6 +211,10 @@ impl ObjFile {
         fn triangulate_face(data: &str) -> Option<Vec<Face>> {
             let mut faces: Vec<Face> = vec![];
             let mut splited_data = data.split_whitespace();
+            if splited_data.clone().count() < 3 {
+                eprintln!("face format invalid : {}", data);
+                return None;
+            }
             let origin: String = String::from(splited_data.next().unwrap_or_default());
             let mut buffer = splited_data.next().unwrap_or_default();
             let mut face_buffer: String;
@@ -218,7 +230,11 @@ impl ObjFile {
     }
 
     fn modelise(&mut self) {
-        println!("nb_mesh : {}", self.model.meshes.len());
+        println!(
+            "Modelise: {}\nnb_mesh : {}",
+            self.name,
+            self.model.meshes.len()
+        );
         for mesh in &mut self.model.meshes {
             let mut indice_map: HashMap<(u32, Option<u32>, Option<u32>), u32> =
                 HashMap::<(u32, Option<u32>, Option<u32>), u32>::new();
@@ -246,8 +262,8 @@ impl ObjFile {
                                 mesh.vertices.push(1.0 - t.1);
                             }
                         } else {
-                            mesh.vertices.push(0.75);
-                            mesh.vertices.push(0.25);
+                            mesh.vertices.push(0.0);
+                            mesh.vertices.push(0.0);
                         }
                         if let Some(normal) = face_elem.normals {
                             let norm = self.normals[(normal - 1) as usize].clone();
@@ -271,6 +287,11 @@ impl ObjFile {
             }
             mesh.setup_mesh();
             mesh.material.init_map();
+        }
+        if self.model.textures.is_empty() {
+            self.model
+                .textures
+                .push(Texture::new(Path::new("resources/cat.bmp"), 0));
         }
     }
 
@@ -298,7 +319,7 @@ impl ObjFile {
             }
         }
         // println!("min: {:?}\nmax: {:?}", min, max);
-        (max - min).scalar(-0.5)
+        (max - min).scalar(0.5)
     }
 }
 
@@ -347,7 +368,7 @@ fn data_to_vec3(data: &str) -> Option<Vec3> {
     Some(value)
 }
 
-pub fn read_file(path: &PathBuf) -> Result<String, io::Error> {
+pub fn read_file(path: &PathBuf) -> Result<String, Error> {
     let content = read_to_string(path)?;
     Ok(content)
 }

@@ -34,6 +34,7 @@ impl Model {
     pub fn draw(&mut self, shader: &mut Shader, camera: &Camera, proj_matrix: Matrix4<f32>) {
         shader.use_prog();
         self.transform_matrix.scale(0.01);
+        // println!("Ah: {}", self.render_type);
         shader.set_matrix4("transform", self.transform_matrix.clone());
         shader.set_matrix4("view", camera.view.clone());
         shader.set_matrix4("projection", proj_matrix);

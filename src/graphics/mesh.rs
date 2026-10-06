@@ -1,13 +1,12 @@
 use std::{mem, ptr};
 
-use gl::types::{GLfloat, GLsizei};
-
 use crate::graphics::gl_wrapper::{BufferObject, Vao, VertexAttribute};
 use crate::graphics::shaders::Shader;
 use crate::graphics::texture::Texture;
 use crate::math::matrix::Matrix4;
 use crate::math::vec3::Vec3;
 use crate::parsers::mtl_parser::Material;
+use gl::types::{GLfloat, GLsizei};
 
 pub type Normal = Vec3;
 pub type TexCoord = (f32, f32);
@@ -38,7 +37,7 @@ pub struct Mesh {
 impl Default for Mesh {
     fn default() -> Self {
         Self {
-            name: "Undefined".to_string(),
+            name: "Name undefined".to_string(),
             indices: vec![],
             vertices: vec![],
             textures: vec![],
@@ -138,10 +137,6 @@ impl Mesh {
             if toggle_texture_mode(false) {
                 shader.set_int("aTexMode", 1);
 
-                // for (tex_counter, texture) in (0_i32..).zip(self.textures.iter()) {
-
-                // match texture.type_.as_str() {
-                //     "ambient" => {
                 if self.material.map_kd.id != 0 {
                     let tex_id: u32 = gl::TEXTURE0 + self.material.map_kd.id;
                     gl::ActiveTexture(tex_id);
@@ -166,18 +161,12 @@ impl Mesh {
                 } else {
                     shader.set_int("has_normal_tex", 0);
                 }
-
-                // "alpha" => {
-                // shader.set_int("alphaTexture", tex_counter);
-                // }
-                // _ => {}
-                // }
             } else {
                 shader.set_int("aTexMode", 0);
             }
             gl::PolygonMode(gl::FRONT_AND_BACK, render_type);
             gl::DrawElements(
-                gl::TRIANGLES,
+                render_type,
                 self.indices.len() as GLsizei,
                 gl::UNSIGNED_INT,
                 ptr::null(),

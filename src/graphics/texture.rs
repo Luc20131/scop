@@ -35,8 +35,7 @@ impl Texture {
                 }
             }
             Err(error) => {
-                dbg!(error);
-                println!("Error texture");
+                eprintln!("Error texture : {:?}", error);
                 Self::default()
             }
         }

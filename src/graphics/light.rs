@@ -12,8 +12,8 @@ pub struct Light {
     model: Model,
     pub pos: Vec3,
     shader: Shader,
-    directionnal: bool,
-    dir: Vec3,
+    // directionnal: bool,
+    // dir: Vec3,
 }
 
 impl Light {
@@ -26,10 +26,9 @@ impl Light {
             ))
             .unwrap()
             .model,
-            // mesh: Mesh::default(),
             shader,
-            directionnal: false,
-            dir: Vec3::new(0.0, -1.0, -1.0),
+            // directionnal: false,
+            // dir: Vec3::new(0.0, -1.0, -1.0),
         }
     }
 
