@@ -3,7 +3,7 @@ use scop::graphics::camera::Camera;
 use scop::graphics::light::Light;
 use scop::graphics::mesh::toggle_texture_mode;
 use scop::graphics::model::Model;
-use scop::graphics::shaders::{Shader, shaders_load_from_file};
+use scop::graphics::shaders::{Shader, load_shaders_from_file};
 use scop::graphics::window::Window;
 use scop::parsers::mtl_parser::RGB;
 use scop::parsers::obj_parser::ObjFile;
@@ -15,24 +15,26 @@ use std::path::Path;
 extern crate glfw;
 
 fn main() -> Result<(), String> {
+    // ARGs Check
     if env::args().size_hint().0 < 2 {
         return Err("Missing argument".to_string());
     }
     let arg = env::args().nth(1).unwrap_or_default();
+    let obj_path: &Path = Path::new(&arg);
 
+    // Initialise window + openGL + shaders
     let mut window = Window::new(1920, 1080, "scop");
     window.init_gl();
+    let shaders = load_shaders_from_file();
 
-    let obj_path: &Path = Path::new(&arg);
-    let shaders = shaders_load_from_file();
-
+    // Create Obj form file + rendering
     match ObjFile::new(obj_path) {
         Ok(obj) => {
             let mut light = Light::new(shaders.get("light").unwrap().clone());
             light.change_light_color(RGB {
-                red: 0.4,
-                green: 0.4,
-                blue: 0.3,
+                red: 0.6,
+                green: 0.6,
+                blue: 0.6,
             });
             println!(
                 "Obj vertex : {}\nMtl files nb: {}",
@@ -40,10 +42,10 @@ fn main() -> Result<(), String> {
                 obj.mtl_files.len()
             );
 
-            let pos_offset = obj.get_middle_offset();
+            // let pos_offset = obj.get_middle_offset();
             let mut model = obj.model;
             let mut time = window.get_time();
-            let mut camera: Camera = Camera::new();
+            let mut camera: Camera = Camera::new(&window.proj_matrix);
 
             unsafe {
                 gl::Enable(gl::DEPTH_TEST);
@@ -111,34 +113,38 @@ fn rendering(
         *render = Render::TextureShader;
     }
     if window.key_pressed.contains(&Key::L) {
-        model.render_type = gl::LINES;
+        model.render_type = gl::LINE;
     }
     if window.key_pressed.contains(&Key::O) {
-        model.render_type = gl::TRIANGLES;
+        model.render_type = gl::FILL;
+    }
+    if window.key_pressed.contains(&Key::Num2) {
+        light.pos.x += 1.0;
+    }
+    if window.key_pressed.contains(&Key::Num1) {
+        light.pos.x -= 1.0;
     }
     if *render == Render::LightShader {
         if let Some(tmp_shader) = shaders.get("light") {
             let mut current_shader = tmp_shader.clone();
             current_shader.use_prog();
-            current_shader.set_vec3("lightColor", light.color().rbg_to_array().as_slice());
+            current_shader.set_float("light.constant", 1.0);
+            current_shader.set_float("light.linear", light.linear);
+            current_shader.set_float("light.quadratic", light.quadratic);
+            current_shader.set_vec3("light.ambient", light.ambient.rbg_to_array().as_slice());
+            current_shader.set_vec3("light.diffuse", light.diffuse.rbg_to_array().as_slice());
+            current_shader.set_vec3("light.specular", light.specular.rbg_to_array().as_slice());
+            current_shader.set_vec3("light.color", light.color().rbg_to_array().as_slice());
             current_shader.set_vec3("light.position", light.pos.as_array().as_slice());
-            light.draw(camera, window.proj_matrix.clone());
-            model.draw(&mut current_shader, camera, window.proj_matrix.clone());
+            // light.draw(camera);
+            model.draw(&mut current_shader, camera);
         }
     }
     if *render == Render::GrayShader {
         model.transform_matrix.rotate(0.0, window.delta_time, 0.0);
-        model.draw(
-            &mut shaders.get("classic").unwrap().clone(),
-            camera,
-            window.proj_matrix.clone(),
-        );
+        model.draw(&mut shaders.get("classic").unwrap().clone(), camera);
     }
     if *render == Render::TextureShader {
-        model.draw(
-            &mut shaders.get("outline").unwrap().clone(),
-            camera,
-            window.proj_matrix.clone(),
-        );
+        model.draw(&mut shaders.get("outline").unwrap().clone(), camera);
     }
 }

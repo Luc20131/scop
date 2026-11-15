@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use std::f32::consts::PI;
 
 use glfw::{GamepadAxis, Joystick, Key};
 
@@ -32,17 +33,23 @@ pub struct Camera {
     pub yaw: f32,
     pub binding: CamKeyBinding,
     pub speed: f32,
+    pub proj_matrix: Matrix4<f32>,
 }
 
-impl Default for Camera {
-    fn default() -> Self {
-        Self::new()
-    }
-}
+// impl Default for Camera {
+//     fn default() -> Self {
+//         Self::new(Matrix4::<f32>::perspective(
+//             1920 as f32 / 1080 as f32,
+//             PI / 2.0,
+//             0.1,
+//             10000.0,
+//         ))
+//     }
+// }
 
 impl Camera {
     /// init Camera at (0.0, 0.0, 0.0)
-    pub fn new() -> Self {
+    pub fn new(proj_matrix: &Matrix4<f32>) -> Self {
         Camera {
             pos: Vec3::new(0.0, 0.0, 1.0),
             front: Vec3::new(0.0, 0.0, -1.0),
@@ -71,6 +78,7 @@ impl Camera {
                 reset_pos: Key::R,
             },
             speed: 42.0,
+            proj_matrix: proj_matrix.clone(),
         }
     }
 
