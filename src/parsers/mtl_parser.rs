@@ -45,7 +45,7 @@ impl Default for RGB {
 }
 
 impl RGB {
-    pub fn rbg_to_array(&self) -> [f32; 3] {
+    pub fn rgb_to_array(&self) -> [f32; 3] {
         [self.red, self.green, self.blue]
     }
 
@@ -215,6 +215,9 @@ impl MtlFile {
                         let tmp = &words.next().unwrap_or_default();
                         if let Some(parent_file) = self.path.parent() {
                             let path = Path::new(tmp);
+                            if path == "" {
+                                continue;
+                            }
                             let relative: String =
                                 parent_file.to_str().unwrap_or_default().to_string().clone()
                                     + "/"
@@ -231,6 +234,9 @@ impl MtlFile {
                         let tmp = &words.next().unwrap_or_default();
                         if let Some(parent_file) = self.path.parent() {
                             let path = Path::new(tmp);
+                            if path == "" {
+                                continue;
+                            }
                             let relative: String =
                                 parent_file.to_str().unwrap_or_default().to_string().clone()
                                     + "/"
@@ -247,6 +253,9 @@ impl MtlFile {
                         let tmp = &words.next().unwrap_or_default();
                         if let Some(parent_file) = self.path.parent() {
                             let path = Path::new(tmp);
+                            if path == "" {
+                                continue;
+                            }
                             let relative: String =
                                 parent_file.to_str().unwrap_or_default().to_string().clone()
                                     + "/"
@@ -263,6 +272,9 @@ impl MtlFile {
                         let tmp = &words.next().unwrap_or_default();
                         if let Some(parent_file) = self.path.parent() {
                             let path = Path::new(tmp);
+                            if path == "" {
+                                continue;
+                            }
                             let relative: String =
                                 parent_file.to_str().unwrap_or_default().to_string().clone()
                                     + "/"
@@ -279,6 +291,9 @@ impl MtlFile {
                         let tmp = &words.next().unwrap_or_default();
                         if let Some(parent_file) = self.path.parent() {
                             let path = Path::new(tmp);
+                            if path == "" {
+                                continue;
+                            }
                             let relative: String =
                                 parent_file.to_str().unwrap_or_default().to_string().clone()
                                     + "/"

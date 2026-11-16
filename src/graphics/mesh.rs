@@ -1,6 +1,6 @@
 use std::{mem, ptr};
 
-use crate::graphics::camera::{self, Camera};
+use crate::graphics::camera::Camera;
 use crate::graphics::gl_wrapper::{BufferObject, Vao, VertexAttribute};
 use crate::graphics::shaders::Shader;
 use crate::graphics::texture::Texture;
@@ -136,15 +136,15 @@ impl Mesh {
 
         shader.set_vec3(
             "material.diffuse",
-            self.material.diffuse_color().rbg_to_array().as_slice(),
+            self.material.diffuse_color().rgb_to_array().as_slice(),
         );
         shader.set_vec3(
             "material.ambient",
-            self.material.ambient_color().rbg_to_array().as_slice(),
+            self.material.ambient_color().rgb_to_array().as_slice(),
         );
         shader.set_vec3(
             "material.specular",
-            self.material.specular_color().rbg_to_array().as_slice(),
+            self.material.specular_color().rgb_to_array().as_slice(),
         );
         shader.set_float("material.d", self.material.d);
         shader.set_vec3("viewPos", &camera.pos.as_array());
@@ -159,8 +159,8 @@ impl Mesh {
             }
             if self.material.map_pm.id != 0 {
                 self.material.map_pm.bind_2d_texture();
-                shader.set_int("has_metallicTexture", 1);
-                shader.set_int("metallicTexture", self.material.map_pm.id as i32);
+                shader.set_int("has_metalness_text", 1);
+                shader.set_int("metalnessTexture", self.material.map_pm.id as i32);
             } else {
                 shader.set_int("has_metallicTexture", 0);
             }

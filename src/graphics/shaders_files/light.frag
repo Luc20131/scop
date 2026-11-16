@@ -65,10 +65,15 @@ void main()
     vec3 diffuse = light.diffuse * (diff * material.diffuse);
 
     // specular
+    vec3 specular = vec3(0.0);
     vec3 viewDir = normalize(viewPos - FragPos);
-    vec3 reflectDir = reflect(-lightDir, norm);
-    float spec = pow(max(dot(viewDir, reflectDir), 0.0), 16.0);
-    vec3 specular = light.specular * (spec * material.specular);
+    float spec = 1.0;
+    if (diff > 0.0)
+    {
+        vec3 reflectDir = reflect(-lightDir, norm);
+        spec = pow(max(dot(viewDir, reflectDir), 0.0), 16.0);
+        specular = light.specular * (spec * material.specular);
+    }
 
     ambient *= attenuation;
     diffuse *= attenuation;

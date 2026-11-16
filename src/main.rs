@@ -27,7 +27,7 @@ fn main() -> Result<(), String> {
     window.init_gl();
     let shaders = load_shaders_from_file();
 
-    // Create Obj form file + rendering
+    // Create Obj from file + rendering
     match ObjFile::new(obj_path) {
         Ok(obj) => {
             let mut light = Light::new(shaders.get("light").unwrap().clone());
@@ -131,10 +131,9 @@ fn rendering(
             current_shader.set_float("light.constant", 1.0);
             current_shader.set_float("light.linear", light.linear);
             current_shader.set_float("light.quadratic", light.quadratic);
-            current_shader.set_vec3("light.ambient", light.ambient.rbg_to_array().as_slice());
-            current_shader.set_vec3("light.diffuse", light.diffuse.rbg_to_array().as_slice());
-            current_shader.set_vec3("light.specular", light.specular.rbg_to_array().as_slice());
-            current_shader.set_vec3("light.color", light.color().rbg_to_array().as_slice());
+            current_shader.set_vec3("light.ambient", light.ambient.rgb_to_array().as_slice());
+            current_shader.set_vec3("light.diffuse", light.diffuse.rgb_to_array().as_slice());
+            current_shader.set_vec3("light.specular", light.specular.rgb_to_array().as_slice());
             current_shader.set_vec3("light.position", light.pos.as_array().as_slice());
             // light.draw(camera);
             model.draw(&mut current_shader, camera);

@@ -8,7 +8,7 @@ use crate::{
 
 #[derive(Debug, Clone)]
 pub struct Light {
-    color: RGB,
+    // color: RGB,
     model: Model,
     pub pos: Vec3,
     shader: Shader,
@@ -24,7 +24,7 @@ pub struct Light {
 impl Light {
     pub fn new(shader: Shader) -> Self {
         Self {
-            color: RGB::default(),
+            // color: RGB::default(),
             pos: Vec3::new(0.0, 10.0, 0.0),
             model: ObjFile::new(Path::new(
                 "resources/edison-light-bulb/source/bolb/bolb.obj",
@@ -32,7 +32,7 @@ impl Light {
             .unwrap()
             .model,
             shader,
-            linear: 0.000007,
+            linear: 0.00007,
             quadratic: 0.000004,
             ambient: RGB::default(),
             diffuse: RGB::default(),
@@ -49,11 +49,11 @@ impl Light {
         self.model.draw(&mut self.shader, camera);
     }
 
-    pub fn color(&self) -> RGB {
-        self.color
+    pub fn ambient(&self) -> RGB {
+        self.ambient
     }
 
     pub fn change_light_color(&mut self, color: RGB) {
-        self.color = color;
+        self.ambient = color;
     }
 }

@@ -1,5 +1,4 @@
 use std::collections::HashSet;
-use std::f32::consts::PI;
 
 use glfw::{GamepadAxis, Joystick, Key};
 
