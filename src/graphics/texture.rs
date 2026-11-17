@@ -71,6 +71,14 @@ impl Texture {
             gl::TexParameteri(gl::TEXTURE_2D, gl::TEXTURE_MAG_FILTER, gl::NEAREST as GLint);
         }
     }
+
+    pub fn bind_2d_texture(&self) {
+        let tex_id: u32 = gl::TEXTURE0 + self.id;
+        unsafe {
+            gl::ActiveTexture(tex_id);
+            gl::BindTexture(gl::TEXTURE_2D, self.id);
+        }
+    }
 }
 
 impl Default for Texture {

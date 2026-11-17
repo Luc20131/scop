@@ -124,7 +124,7 @@ fn compile_shader(shader_code: String, _type: GLenum) -> Result<GLuint, String> 
     Err(log)
 }
 
-pub fn shaders_load_from_file() -> HashMap<String, Shader> {
+pub fn load_shaders_from_file() -> HashMap<String, Shader> {
     let mut shaders: HashMap<String, Shader> = HashMap::new();
 
     shaders.insert(
