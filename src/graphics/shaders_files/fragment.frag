@@ -12,7 +12,9 @@ flat in int TexMode;
 void main()
 {
     if (TexMode == 1)
+    {
         FragColor = texture(ourTexture, TexCoord);
+    }
     else
         FragColor = vec4(ourColor, ourColor, ourColor, 1.0);
 }

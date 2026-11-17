@@ -2,7 +2,6 @@ use std::collections::HashSet;
 
 use glfw::{GamepadAxis, Joystick, Key};
 
-use crate::graphics::window::Window;
 use crate::math::math_utils::radians;
 use crate::math::matrix::Matrix4;
 use crate::math::vec3::Vec3;
@@ -20,6 +19,7 @@ pub struct CamKeyBinding {
     pub rotate_down: Key,
     pub rotate_right_z: Key,
     pub rotate_left_z: Key,
+    pub reset_pos: Key,
 }
 
 pub struct Camera {
@@ -32,11 +32,23 @@ pub struct Camera {
     pub yaw: f32,
     pub binding: CamKeyBinding,
     pub speed: f32,
+    pub proj_matrix: Matrix4<f32>,
 }
+
+// impl Default for Camera {
+//     fn default() -> Self {
+//         Self::new(Matrix4::<f32>::perspective(
+//             1920 as f32 / 1080 as f32,
+//             PI / 2.0,
+//             0.1,
+//             10000.0,
+//         ))
+//     }
+// }
 
 impl Camera {
     /// init Camera at (0.0, 0.0, 0.0)
-    pub fn new(window: &mut Window) -> Self {
+    pub fn new(proj_matrix: &Matrix4<f32>) -> Self {
         Camera {
             pos: Vec3::new(0.0, 0.0, 1.0),
             front: Vec3::new(0.0, 0.0, -1.0),
@@ -62,8 +74,10 @@ impl Camera {
                 rotate_down: Key::Down,
                 rotate_right_z: Key::Z,
                 rotate_left_z: Key::X,
+                reset_pos: Key::R,
             },
             speed: 42.0,
+            proj_matrix: proj_matrix.clone(),
         }
     }
 
@@ -174,6 +188,13 @@ impl Camera {
         }
         if keys_state.contains(&self.binding.rotate_left_z) {
             self.pitch += self.speed * delta_time;
+        }
+        if keys_state.contains(&self.binding.reset_pos) {
+            self.pos = Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            };
         }
     }
 

@@ -45,7 +45,7 @@ impl Default for RGB {
 }
 
 impl RGB {
-    pub fn rbg_to_array(&self) -> [f32; 3] {
+    pub fn rgb_to_array(&self) -> [f32; 3] {
         [self.red, self.green, self.blue]
     }
 
@@ -87,7 +87,7 @@ pub struct Material {
     pub map_d: Texture,
     pub map_bump: Texture,
     map_pr: Texture,
-    map_pm: Texture,
+    pub map_pm: Texture,
 }
 
 impl Default for Material {
@@ -212,9 +212,12 @@ impl MtlFile {
                             .unwrap_or(0)
                     }
                     "map_d" => {
-                        let oui = &words.next().unwrap_or_default();
+                        let tmp = &words.next().unwrap_or_default();
                         if let Some(parent_file) = self.path.parent() {
-                            let path = Path::new(oui);
+                            let path = Path::new(tmp);
+                            if path == "" {
+                                continue;
+                            }
                             let relative: String =
                                 parent_file.to_str().unwrap_or_default().to_string().clone()
                                     + "/"
@@ -228,9 +231,12 @@ impl MtlFile {
                         }
                     }
                     "map_Kd" => {
-                        let oui = &words.next().unwrap_or_default();
+                        let tmp = &words.next().unwrap_or_default();
                         if let Some(parent_file) = self.path.parent() {
-                            let path = Path::new(oui);
+                            let path = Path::new(tmp);
+                            if path == "" {
+                                continue;
+                            }
                             let relative: String =
                                 parent_file.to_str().unwrap_or_default().to_string().clone()
                                     + "/"
@@ -243,10 +249,32 @@ impl MtlFile {
                             mtl.map_kd.type_ = "diffuse".to_string();
                         }
                     }
-                    "map_Ka" => {
-                        let oui = &words.next().unwrap_or_default();
+                    "map_Pm" => {
+                        let tmp = &words.next().unwrap_or_default();
                         if let Some(parent_file) = self.path.parent() {
-                            let path = Path::new(oui);
+                            let path = Path::new(tmp);
+                            if path == "" {
+                                continue;
+                            }
+                            let relative: String =
+                                parent_file.to_str().unwrap_or_default().to_string().clone()
+                                    + "/"
+                                    + path
+                                        .file_name()
+                                        .unwrap_or_default()
+                                        .to_str()
+                                        .unwrap_or_default();
+                            mtl.map_pm = Texture::new(Path::new(&relative), 0);
+                            mtl.map_pm.type_ = "metallic".to_string();
+                        }
+                    }
+                    "map_Ka" => {
+                        let tmp = &words.next().unwrap_or_default();
+                        if let Some(parent_file) = self.path.parent() {
+                            let path = Path::new(tmp);
+                            if path == "" {
+                                continue;
+                            }
                             let relative: String =
                                 parent_file.to_str().unwrap_or_default().to_string().clone()
                                     + "/"
@@ -260,9 +288,12 @@ impl MtlFile {
                         }
                     }
                     "map_Bump" => {
-                        let oui = &words.next().unwrap_or_default();
+                        let tmp = &words.next().unwrap_or_default();
                         if let Some(parent_file) = self.path.parent() {
-                            let path = Path::new(oui);
+                            let path = Path::new(tmp);
+                            if path == "" {
+                                continue;
+                            }
                             let relative: String =
                                 parent_file.to_str().unwrap_or_default().to_string().clone()
                                     + "/"

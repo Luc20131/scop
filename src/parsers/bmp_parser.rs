@@ -13,12 +13,8 @@ pub enum BmpError {
     UnsupportedDibHeaderSize(u32),
     UnsupportedBpp(u16),
     InvalidColorIndex(),
-}
-
-impl From<Error> for BmpError {
-    fn from(err: Error) -> Self {
-        BmpError::Io(err)
-    }
+    InvalidFormat(),
+    FileNotFound(),
 }
 
 #[repr(C)]
@@ -28,6 +24,12 @@ struct BmpHeader {
     file_size: u32,
     reserved: u32,
     data_offset: u32,
+}
+
+impl From<Error> for BmpError {
+    fn from(err: Error) -> Self {
+        BmpError::Io(err)
+    }
 }
 
 #[repr(C)]
@@ -95,8 +97,8 @@ impl BmpImage {
 pub fn image_loader(path: &Path, flag: u32) -> Result<BmpImage, BmpError> {
     if !path.exists() {
         eprintln!("Error: {} not found", path.to_str().unwrap_or_default());
+        return Err(BmpError::FileNotFound());
     }
-    println!("Loading {}", path.display());
     let file = File::open(path)?;
     let header = parse_header(&file)?;
 
@@ -131,12 +133,12 @@ pub fn image_loader(path: &Path, flag: u32) -> Result<BmpImage, BmpError> {
 fn parse_header(mut file: &File) -> Result<BmpHeader, BmpError> {
     let mut buffer = [0u8; 14];
     file.read_exact(&mut buffer)?;
-    let signature = [buffer[0], buffer[1]];
-    if signature != [b'B', b'M'] {
-        return Err(BmpError::InvalidSignature(signature));
+    let sign = [buffer[0], buffer[1]];
+    if sign != [b'B', b'M'] {
+        return Err(BmpError::InvalidSignature(sign));
     }
     let header = BmpHeader {
-        sign: signature,
+        sign,
         file_size: u32::from_le_bytes(buffer[2..6].try_into().unwrap()),
         reserved: u32::from_le_bytes(buffer[6..10].try_into().unwrap()),
         data_offset: u32::from_le_bytes(buffer[10..14].try_into().unwrap()),
@@ -225,6 +227,7 @@ fn parse_pixel(
     Ok(pixels)
 }
 
+#[allow(dead_code)]
 fn parse_color_table(
     mut file: &File,
     dib_header: &DibHeader,
@@ -247,6 +250,7 @@ fn parse_color_table(
     Ok(color_table)
 }
 
+#[allow(dead_code)]
 fn parse_px_from_color_table(
     mut file: &File,
     color_table: Vec<BGRA>,

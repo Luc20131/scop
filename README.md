@@ -133,7 +133,14 @@ the selected 3D object.
 ├── Cargo.lock
 ├── README.md
 ├── resources/
-│   └── [sample OBJ models and other assets]
+│   ├── 42.mtl
+│   ├── 42.obj
+│   └── <file_name>
+│       ├── <obj_name>.obj
+│       ├── <obj_name>.mtl
+│       ├── <texture_name_defined_in_mtl>.bmp
+│       ├── ...
+│       └── <texture_name_defined_in_mtl>.bmp
 └── src/
     ├── main.rs
     ├── graphics
@@ -156,10 +163,11 @@ the selected 3D object.
 - **Model and material formats:** Wavefront OBJ (`.obj`) and Material Template
   Library (`.mtl`)
 - **Texture support:**
+  - BMP image format (24 bpp and 32 bpp) for texture data.
+  - `map_Ka` ambient texture maps. 
   - `map_Kd` diffuse texture maps.
   - `map_d` transparency/alpha texture maps.
   - `map_bump` bump/normal texture maps.
-  - BMP image format (24 bpp and 32 bpp) for texture data.
 - **Error handling:** Rust `Result` types and explicit error messages.
 - **Assets:** Sample resources stored in `resources/`.
 

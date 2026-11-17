@@ -1,6 +1,7 @@
 use crate::math::matrix::Matrix4;
 use gl::types::{GLchar, GLenum, GLint, GLuint};
 use gl::{self, FRAGMENT_SHADER, VERTEX_SHADER};
+use std::collections::HashMap;
 use std::ffi::CString;
 use std::{fs, ptr};
 
@@ -121,4 +122,31 @@ fn compile_shader(shader_code: String, _type: GLenum) -> Result<GLuint, String> 
     }
     let log = String::from_utf8_lossy(&buffer).to_string();
     Err(log)
+}
+
+pub fn load_shaders_from_file() -> HashMap<String, Shader> {
+    let mut shaders: HashMap<String, Shader> = HashMap::new();
+
+    shaders.insert(
+        "light".to_string(),
+        Shader::new(
+            "./src/graphics/shaders_files/light.vert",
+            "./src/graphics/shaders_files/light.frag",
+        ),
+    );
+    shaders.insert(
+        "classic".to_string(),
+        Shader::new(
+            "./src/graphics/shaders_files/vertex.vert",
+            "./src/graphics/shaders_files/fragment.frag",
+        ),
+    );
+    shaders.insert(
+        "outline".to_string(),
+        Shader::new(
+            "./src/graphics/shaders_files/outline_test.vert",
+            "./src/graphics/shaders_files/outline_test.frag",
+        ),
+    );
+    shaders
 }

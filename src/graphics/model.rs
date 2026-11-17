@@ -31,14 +31,9 @@ impl Default for Model {
 }
 
 impl Model {
-    pub fn draw(&mut self, shader: &mut Shader, camera: &Camera, proj_matrix: Matrix4<f32>) {
-        shader.use_prog();
-        self.transform_matrix.scale(0.01);
-        shader.set_matrix4("transform", self.transform_matrix.clone());
-        shader.set_matrix4("view", camera.view.clone());
-        shader.set_matrix4("projection", proj_matrix);
+    pub fn draw(&mut self, shader: &mut Shader, camera: &Camera) {
         for mesh in &self.meshes {
-            mesh.draw(self.render_type, shader, camera.pos.clone());
+            mesh.draw(self.render_type, shader, camera);
         }
     }
 }

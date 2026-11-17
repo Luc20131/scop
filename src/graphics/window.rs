@@ -53,7 +53,7 @@ impl Window {
                 ]),
                 cursor_pos: (0.0, 0.0),
             },
-            joystick: joystick,
+            joystick,
             ratio: width as f32 / height as f32,
             proj_matrix: Matrix4::<f32>::perspective(
                 width as f32 / height as f32,
@@ -114,7 +114,7 @@ impl Window {
         self.glfw.get_time()
     }
 
-    pub fn update_title(&mut self, last_time: f64) -> f64 {
+    pub fn update_fps_title(&mut self, last_time: f64) -> f64 {
         self.frame_count += 1;
         let time = self.glfw.get_time();
         if time - last_time >= 1.0 {
