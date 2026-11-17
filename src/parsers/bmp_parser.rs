@@ -13,12 +13,8 @@ pub enum BmpError {
     UnsupportedDibHeaderSize(u32),
     UnsupportedBpp(u16),
     InvalidColorIndex(),
-}
-
-impl From<Error> for BmpError {
-    fn from(err: Error) -> Self {
-        BmpError::Io(err)
-    }
+    InvalidFormat(),
+    FileNotFound(),
 }
 
 #[repr(C)]
@@ -28,6 +24,12 @@ struct BmpHeader {
     file_size: u32,
     reserved: u32,
     data_offset: u32,
+}
+
+impl From<Error> for BmpError {
+    fn from(err: Error) -> Self {
+        BmpError::Io(err)
+    }
 }
 
 #[repr(C)]
@@ -50,7 +52,7 @@ struct DibHeader {
     alpha_channel_bitmask: u32,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 #[allow(unused)]
 #[repr(C)]
 pub struct BGRA {
@@ -62,16 +64,16 @@ pub struct BGRA {
 
 pub type Pixel = BGRA;
 
-impl Default for Pixel {
-    fn default() -> Self {
-        Self {
-            blue: 0,
-            green: 0,
-            red: 0,
-            alpha: 0,
-        }
-    }
-}
+// impl Default for Pixel {
+//     fn default() -> Self {
+//         Self {
+//             blue: 0,
+//             green: 0,
+//             red: 0,
+//             alpha: 0,
+//         }
+//     }
+// }
 
 #[repr(C)]
 #[derive(Debug)]
@@ -95,23 +97,23 @@ impl BmpImage {
 pub fn image_loader(path: &Path, flag: u32) -> Result<BmpImage, BmpError> {
     if !path.exists() {
         eprintln!("Error: {} not found", path.to_str().unwrap_or_default());
+        return Err(BmpError::FileNotFound());
     }
-    println!("Loading {}", path.display());
     let file = File::open(path)?;
     let header = parse_header(&file)?;
 
     let dib_header: DibHeader = parse_dib(&file)?;
-    dbg!(&dib_header);
-    let mut colors_list: Vec<Pixel> = vec![];
+    // let mut colors_list: Vec<Pixel> = vec![];
     let mut img_pixels: Vec<BGRA> = vec![];
     if dib_header.bits_per_pixel < 16 {
-        if dib_header.colors_in_color_table != 0 {
-            colors_list = parse_color_table(&file, &dib_header, flag)?;
-        }
-        img_pixels =
-            parse_px_from_color_table(&file, colors_list, &dib_header, header.data_offset, flag)?;
+        return Err(BmpError::UnsupportedBpp(dib_header.bits_per_pixel));
+        // if dib_header.colors_in_color_table != 0 {
+        //     colors_list = parse_color_table(&file, &dib_header, flag)?;
+        // }
+        // img_pixels =
+        //     parse_px_from_color_table(&file, colors_list, &dib_header, header.data_offset, flag)?;
     } else {
-        img_pixels = parse_pixel(&file, header.data_offset, &dib_header)?;
+        img_pixels = parse_pixel(&file, header.data_offset, &dib_header, flag)?;
     }
     let image = BmpImage {
         name: path
@@ -131,12 +133,12 @@ pub fn image_loader(path: &Path, flag: u32) -> Result<BmpImage, BmpError> {
 fn parse_header(mut file: &File) -> Result<BmpHeader, BmpError> {
     let mut buffer = [0u8; 14];
     file.read_exact(&mut buffer)?;
-    let signature = [buffer[0], buffer[1]];
-    if signature != [b'B', b'M'] {
-        return Err(BmpError::InvalidSignature(signature));
+    let sign = [buffer[0], buffer[1]];
+    if sign != [b'B', b'M'] {
+        return Err(BmpError::InvalidSignature(sign));
     }
     let header = BmpHeader {
-        sign: signature,
+        sign,
         file_size: u32::from_le_bytes(buffer[2..6].try_into().unwrap()),
         reserved: u32::from_le_bytes(buffer[6..10].try_into().unwrap()),
         data_offset: u32::from_le_bytes(buffer[10..14].try_into().unwrap()),
@@ -150,10 +152,10 @@ fn parse_dib(mut file: &File) -> Result<DibHeader, BmpError> {
     file.read_exact(&mut buffer)?;
 
     let dib_header_size = u32::from_le_bytes(buffer[0..4].try_into().unwrap());
-    if dib_header_size != 124 {
+    if dib_header_size < 40 {
         return Err(BmpError::UnsupportedDibHeaderSize(dib_header_size));
     }
-    let dib = DibHeader {
+    let mut dib = DibHeader {
         dib_head_size: dib_header_size,
         width: u32::from_le_bytes(buffer[4..8].try_into().unwrap()),
         height: i32::from_le_bytes(buffer[8..12].try_into().unwrap()),
@@ -165,11 +167,18 @@ fn parse_dib(mut file: &File) -> Result<DibHeader, BmpError> {
         y_px_per_meter: u32::from_le_bytes(buffer[28..32].try_into().unwrap()),
         colors_in_color_table: u32::from_le_bytes(buffer[32..36].try_into().unwrap()),
         important_color_count: u32::from_le_bytes(buffer[36..40].try_into().unwrap()),
-        red_channel_bitmask: u32::from_le_bytes(buffer[40..44].try_into().unwrap()),
-        green_channel_bitmask: u32::from_le_bytes(buffer[44..48].try_into().unwrap()),
-        blue_channel_bitmask: u32::from_le_bytes(buffer[48..52].try_into().unwrap()),
-        alpha_channel_bitmask: u32::from_le_bytes(buffer[56..60].try_into().unwrap()),
+        red_channel_bitmask: 0,
+        green_channel_bitmask: 0,
+        blue_channel_bitmask: 0,
+        alpha_channel_bitmask: 0,
     };
+
+    if dib.dib_head_size > 40 {
+        dib.red_channel_bitmask = u32::from_le_bytes(buffer[40..44].try_into().unwrap());
+        dib.green_channel_bitmask = u32::from_le_bytes(buffer[44..48].try_into().unwrap());
+        dib.blue_channel_bitmask = u32::from_le_bytes(buffer[48..52].try_into().unwrap());
+        dib.alpha_channel_bitmask = u32::from_le_bytes(buffer[56..60].try_into().unwrap());
+    }
     Ok(dib)
 }
 
@@ -177,12 +186,13 @@ fn parse_pixel(
     mut file: &File,
     offset: u32,
     dib_header: &DibHeader,
+    flag: u32,
 ) -> Result<Vec<Pixel>, BmpError> {
     file.seek(SeekFrom::Start(offset as u64))?;
     let width = dib_header.width;
-    let height: i32 = (dib_header.height as i32).abs();
+    let height: i32 = dib_header.height.abs();
     let bytes_per_px: usize = dib_header.bits_per_pixel as usize / 8;
-    let row_size: usize = (width as usize * dib_header.bits_per_pixel as usize + 31) / 32 * 4;
+    let row_size: usize = (width as usize * dib_header.bits_per_pixel as usize).div_ceil(32) * 4;
 
     let is_mirrored = dib_header.height > 0;
 
@@ -197,24 +207,27 @@ fn parse_pixel(
         };
         for col in 0..width as usize {
             let px_offset: usize = col * bytes_per_px;
-            let alpha;
-            if bytes_per_px <= 3 {
-                alpha = 255;
+            let alpha = if bytes_per_px <= 3 {
+                255
             } else {
-                alpha = row_buf[px_offset + 3];
-            }
-            let px = Pixel {
+                row_buf[px_offset + 3]
+            };
+            let mut px = Pixel {
                 blue: row_buf[px_offset],
                 green: row_buf[px_offset + 1],
                 red: row_buf[px_offset + 2],
-                alpha: alpha,
+                alpha,
             };
+            if flag == TEXTURE_ALPHA_TYPE {
+                px.alpha = px.red;
+            }
             pixels[dst_row * (width as usize) + col] = px;
         }
     }
     Ok(pixels)
 }
 
+#[allow(dead_code)]
 fn parse_color_table(
     mut file: &File,
     dib_header: &DibHeader,
@@ -237,6 +250,7 @@ fn parse_color_table(
     Ok(color_table)
 }
 
+#[allow(dead_code)]
 fn parse_px_from_color_table(
     mut file: &File,
     color_table: Vec<BGRA>,
@@ -246,8 +260,8 @@ fn parse_px_from_color_table(
 ) -> Result<Vec<BGRA>, BmpError> {
     file.seek(SeekFrom::Start(offset as u64))?;
     let width = dib_header.width;
-    let height: i32 = (dib_header.height as i32).abs();
-    let row_size: usize = (width as usize * dib_header.bits_per_pixel as usize + 31) / 32 * 4;
+    let height: i32 = dib_header.height.abs();
+    let row_size: usize = (width as usize * dib_header.bits_per_pixel as usize).div_ceil(32) * 4;
     let is_mirrored = dib_header.height > 0;
     let mut row_buf = vec![0u8; row_size];
     let mut pixels: Vec<BGRA> = vec![BGRA::default(); (width as usize) * (height as usize)];
@@ -260,7 +274,7 @@ fn parse_px_from_color_table(
             row
         };
 
-        for col in 0..width as usize {
+        for (col, _item) in row_buf.iter().enumerate().take(width as usize) {
             let color_index: usize = (row_buf[col]) as usize;
             let pixel_index = dst_row * (width as usize) + col;
             pixels[pixel_index] = color_table
@@ -278,12 +292,10 @@ fn parse_px_from_color_table(
 
 fn u32_to_bgra(value: u32) -> BGRA {
     let oui = value.to_le_bytes();
-    let color = BGRA {
-        blue: oui[3],
-        green: oui[2],
-        red: oui[1],
+    BGRA {
+        blue: oui[0],
+        green: oui[1],
+        red: oui[2],
         alpha: 255,
-    };
-
-    color
+    }
 }

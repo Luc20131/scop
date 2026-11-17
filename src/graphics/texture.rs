@@ -24,7 +24,7 @@ impl Texture {
                 unsafe {
                     gl::GenTextures(1, &mut id);
                 }
-                return Self {
+                Self {
                     id,
                     name: path.file_name().unwrap_or_default().to_os_string(),
                     width: img.width(),
@@ -32,12 +32,11 @@ impl Texture {
                     data: img.img_pixels,
                     type_: "undefined".to_string(),
                     is_set: false,
-                };
+                }
             }
             Err(error) => {
-                dbg!(error);
-                println!("Error texture");
-                return Self::default();
+                eprintln!("Error texture : {:?}", error);
+                Self::default()
             }
         }
     }
@@ -46,7 +45,7 @@ impl Texture {
         if self.is_set {
             return;
         }
-        println!("Setup texture {}: {}", self.id, self.name.display());
+        // println!("Setup texture {}: {}", self.id, self.name.display());
         self.is_set = true;
         unsafe {
             gl::BindTexture(gl::TEXTURE_2D, self.id);
@@ -55,7 +54,7 @@ impl Texture {
                 0,
                 gl::RGBA as i32,
                 self.width as i32,
-                self.height as i32,
+                self.height,
                 0,
                 gl::BGRA,
                 gl::UNSIGNED_BYTE,
@@ -70,6 +69,14 @@ impl Texture {
                 gl::LINEAR_MIPMAP_NEAREST as GLint,
             );
             gl::TexParameteri(gl::TEXTURE_2D, gl::TEXTURE_MAG_FILTER, gl::NEAREST as GLint);
+        }
+    }
+
+    pub fn bind_2d_texture(&self) {
+        let tex_id: u32 = gl::TEXTURE0 + self.id;
+        unsafe {
+            gl::ActiveTexture(tex_id);
+            gl::BindTexture(gl::TEXTURE_2D, self.id);
         }
     }
 }

@@ -12,10 +12,9 @@ out vec3 Normal;
 out vec3 FragPos;
 
 uniform int aTexMode;
-uniform mat4 transform;
 uniform mat4 view;
 uniform mat4 projection;
-
+uniform mat4 transform;
 void main()
 {
     ourColor = aColor;
