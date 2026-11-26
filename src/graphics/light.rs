@@ -9,7 +9,7 @@ use crate::{
 #[derive(Debug, Clone)]
 pub struct Light {
     // color: RGB,
-    model: Model,
+    pub model: Model,
     pub pos: Vec3,
     shader: Shader,
     pub linear: f32,
@@ -32,7 +32,7 @@ impl Light {
             .unwrap()
             .model,
             shader,
-            linear: 0.00007,
+            linear: 0.000007,
             quadratic: 0.000004,
             ambient: RGB::default(),
             diffuse: RGB::default(),
@@ -43,9 +43,9 @@ impl Light {
     }
 
     pub fn draw(&mut self, camera: &Camera) {
-        self.model
-            .transform_matrix
-            .translate(self.pos.x, self.pos.y, self.pos.z);
+        // self.model
+        //     .transform_matrix
+        //     .translate(self.pos.x, self.pos.y, self.pos.z);
         self.model.draw(&mut self.shader, camera);
     }
 

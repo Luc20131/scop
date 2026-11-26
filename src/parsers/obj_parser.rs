@@ -65,6 +65,11 @@ impl ObjFile {
         };
         obj.parse(content);
         obj.modelise();
+        // obj.model.middle_offset =
+        let tmp = obj.get_middle_offset();
+        obj.model
+            .transform_matrix
+            .translate(-tmp.x, -tmp.y, -(tmp.z));
         Ok(Self {
             name: obj.name,
             path: obj.path,
@@ -318,8 +323,8 @@ impl ObjFile {
                 min.z = vertex.z
             }
         }
-        // println!("min: {:?}\nmax: {:?}", min, max);
-        (max - min).scalar(0.5)
+        println!("min: {:?}\nmax: {:?}", min, max);
+        (max + min).scalar(0.5)
     }
 }
 

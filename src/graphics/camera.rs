@@ -81,7 +81,7 @@ impl Camera {
         }
     }
 
-    /// Set Camera pos in <pos>
+    /// Set Camera pos in ```pos```
     pub fn set_pos(&mut self, pos: Vec3) {
         self.pos = pos;
         self.view = Matrix4::<f32>::look_at(self.pos.clone(), self.front.clone(), self.up.clone());
@@ -98,11 +98,11 @@ impl Camera {
             y: f32::sin(radians(self.pitch)),
             z: f32::sin(radians(self.yaw)) * f32::cos(radians(self.pitch)),
         };
-        self.front = Vec3::normalized(p);
+        let front = Vec3::normalized(p);
 
         self.view = Matrix4::<f32>::look_at(
             self.pos.clone(),
-            self.pos.clone() + self.front.clone(),
+            self.pos.clone() + front.clone(),
             self.up.clone(),
         );
     }

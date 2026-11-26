@@ -7,6 +7,7 @@ use crate::graphics::texture::Texture;
 use crate::math::matrix::Matrix4;
 use crate::math::vec3::Vec3;
 use crate::parsers::mtl_parser::Material;
+use gl::TRIANGLES;
 use gl::types::{GLfloat, GLsizei};
 
 pub type Normal = Vec3;
@@ -124,9 +125,16 @@ impl Mesh {
         self.vao.unbind();
     }
 
-    pub fn draw(&self, render_type: u32, shader: &mut Shader, camera: &Camera) {
+    pub fn draw(
+        &mut self,
+        render_type: u32,
+        shader: &mut Shader,
+        camera: &Camera,
+        transform: Matrix4<f32>,
+    ) {
         shader.use_prog();
-        // self.transform_matrix.scale(0.01);
+
+        self.transform_matrix = self.transform_matrix.multiply(transform);
         shader.set_matrix4("view", camera.view.clone());
         shader.set_matrix4("projection", camera.proj_matrix.clone());
         shader.set_matrix4("transform", self.transform_matrix.clone());
@@ -191,7 +199,7 @@ impl Mesh {
         unsafe {
             gl::PolygonMode(gl::FRONT_AND_BACK, render_type);
             gl::DrawElements(
-                render_type,
+                TRIANGLES,
                 self.indices.len() as GLsizei,
                 gl::UNSIGNED_INT,
                 ptr::null(),
@@ -202,6 +210,7 @@ impl Mesh {
     }
 }
 
+///If ```toggle``` is false, function only return the current value without toggle it
 pub fn toggle_texture_mode(toggle: bool) -> bool {
     static mut TEXTURE_MODE: bool = false;
     unsafe {
