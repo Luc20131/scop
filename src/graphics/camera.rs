@@ -76,7 +76,7 @@ impl Camera {
                 rotate_left_z: Key::X,
                 reset_pos: Key::R,
             },
-            speed: 42.0,
+            speed: 420.0,
             proj_matrix: proj_matrix.clone(),
         }
     }

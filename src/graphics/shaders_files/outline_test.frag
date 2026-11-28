@@ -1,57 +1,74 @@
-#version 140
-
-/**
------------- one pass outline shader ------------
-
-    author: Richman Stewart
-
-    applies a gaussian blur horizontally and vertically
-    behind the original texture and makes it black
-
------------------- use ------------------------
-
-    outline_thickness - outline spread amount
-    outline_colour - colour of the outline
-
-**/
-
-in float ourColor;
-in vec2 TexCoord;
-
+#version 330 core
 out vec4 FragColor;
 
+// flat in float ourColor;
+in vec2 TexCoord;
+in vec3 Normal;
+
+uniform int has_ambientTexture;
+uniform sampler2D ambientTexture;
+uniform int has_diffuseTexture;
 uniform sampler2D diffuseTexture;
-uniform float outline_thickness = .2;
-uniform vec3 outline_colour = vec3(0.0, 0.0, 1.0);
-uniform float outline_threshold = .5;
+uniform int has_alpha_tex;
+uniform sampler2D alphaTexture;
+uniform int has_normal_tex;
+uniform sampler2D normalTexture;
+uniform int has_metalness_tex;
+uniform sampler2D metalnessTexture;
 
-void main() {
-    FragColor = texture(diffuseTexture, TexCoord);
+flat in int TexMode;
 
-    if (FragColor.a <= outline_threshold) {
-        ivec2 size = textureSize(diffuseTexture, 0 );
+struct Light {
+    vec3 position;
+    vec3 ambient;
+    vec3 diffuse;
+    vec3 specular;
 
-        float uv_x = TexCoord.x * size.x;
-        float uv_y = TexCoord.y * size.y;
+    float constant;
+    float linear;
+    float quadratic;
 
-        float sum = 0.0;
-        for (int n = 0; n < 9; ++n) {
-            uv_y = (TexCoord.y * size.y) + (outline_thickness * float(n - 4.5));
-            float h_sum = 0.0;
-            h_sum += texelFetch(diffuseTexture, ivec2(uv_x - (4.0 * outline_thickness), uv_y), 0).a;
-            h_sum += texelFetch(diffuseTexture, ivec2(uv_x - (3.0 * outline_thickness), uv_y), 0).a;
-            h_sum += texelFetch(diffuseTexture, ivec2(uv_x - (2.0 * outline_thickness), uv_y), 0).a;
-            h_sum += texelFetch(diffuseTexture, ivec2(uv_x - outline_thickness, uv_y), 0).a;
-            h_sum += texelFetch(diffuseTexture, ivec2(uv_x, uv_y), 0).a;
-            h_sum += texelFetch(diffuseTexture, ivec2(uv_x + outline_thickness, uv_y), 0).a;
-            h_sum += texelFetch(diffuseTexture, ivec2(uv_x + (2.0 * outline_thickness), uv_y), 0).a;
-            h_sum += texelFetch(diffuseTexture, ivec2(uv_x + (3.0 * outline_thickness), uv_y), 0).a;
-            h_sum += texelFetch(diffuseTexture, ivec2(uv_x + (4.0 * outline_thickness), uv_y), 0).a;
-            sum += h_sum / 9.0;
+    vec3 color;
+};
+
+uniform Light light;
+// uniform vec3 objectColor;
+uniform vec3 lightColor;
+
+uniform vec3 viewPos;
+
+in vec3 FragPos;
+
+float distance = length(light.position - FragPos);
+float attenuation = 1.0 / (light.constant + (light.linear * distance) + (light.quadratic * distance * distance));
+
+struct Material {
+    vec3 ambient;
+    vec3 diffuse;
+    vec3 specular;
+    float d;
+};
+
+uniform Material material;
+
+void main()
+{
+        vec4 color_tex = vec4(1.0);
+        if (has_diffuseTexture == 1) {
+          color_tex = texture(diffuseTexture, TexCoord);
         }
-
-        if (sum / 9.0 >= 0.0001) {
-            FragColor = vec4(outline_colour, 1.0);
+        else {
+            color_tex = vec4(1.0,1.0,1.0,1.0);
         }
-    }
+        vec4 alpha_tex;
+        if (has_alpha_tex == 1) {
+            alpha_tex = texture(alphaTexture, TexCoord);
+            if (alpha_tex.a == 0.0)
+                discard;
+        }
+        else {
+            alpha_tex.a = material.d;
+        }
+        color_tex.a = alpha_tex.a;
+        FragColor =  color_tex;
 }

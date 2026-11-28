@@ -16,6 +16,7 @@ pub struct Model {
     pub render_type: u32,
     pub transform_matrix: Matrix4<f32>,
     pub middle_offset: Vec3,
+    pub bounding_box: Vec3,
 }
 
 impl Default for Model {
@@ -28,6 +29,7 @@ impl Default for Model {
             materials: HashMap::new(),
             transform_matrix: Matrix4::identity(),
             middle_offset: Vec3::new(0.0, 0.0, 0.0),
+            bounding_box: Vec3::new(0.0, 0.0, 0.0),
         }
     }
 }

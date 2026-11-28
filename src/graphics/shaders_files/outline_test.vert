@@ -1,34 +1,26 @@
-#version 140
+#version 330 core
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec2 aTexCoord;
+layout(location = 2) in vec3 aNormal;
+layout(location = 3) in float aColor;
 
-/**
--------------- outline vertex shader -------------
-
-    author: Richman Stewart
-
-    simple vertex shader that sets the position
-    to the specified matrix and position while
-    passing the vertex colour and tex coords
-    to the fragment shader
-
-**/
-
-in vec3 aPos;
-in vec2 aTexCoord;
-in float aColor;
-
-uniform mat4 transform;
-uniform mat4 view;
-uniform mat4 projection;
-
-out vec4 v_colour;
+flat out float ourColor;
 out vec2 TexCoord;
+flat out int TexMode;
+
+out vec3 Normal;
 out vec3 FragPos;
 
-
-void main() {
-   v_colour = vec4(aColor,aColor,aColor,1.0);
-   TexCoord = vec2(aTexCoord.x, aTexCoord.y);
-
-   FragPos = vec3(transform * vec4(aPos, 1.0));
-   gl_Position = projection * view * vec4(FragPos, 1.0);
+uniform int aTexMode;
+uniform mat4 view;
+uniform mat4 projection;
+uniform mat4 transform;
+void main()
+{
+    ourColor = aColor;
+    TexCoord = vec2(aTexCoord.x, aTexCoord.y);
+    TexMode = aTexMode;
+    FragPos = vec3(transform * vec4(aPos, 1.0));
+    Normal = mat3(transpose(inverse(transform))) * aNormal;
+    gl_Position = projection * view * vec4(FragPos, 1.0);
 }

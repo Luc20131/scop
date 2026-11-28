@@ -26,11 +26,7 @@ impl Light {
         Self {
             // color: RGB::default(),
             pos: Vec3::new(0.0, 10.0, 0.0),
-            model: ObjFile::new(Path::new(
-                "resources/edison-light-bulb/source/bolb/bolb.obj",
-            ))
-            .unwrap()
-            .model,
+            model: ObjFile::new(Path::new("resources/cube.obj")).unwrap().model,
             shader,
             linear: 0.000007,
             quadratic: 0.000004,

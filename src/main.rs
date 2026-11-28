@@ -54,7 +54,7 @@ fn main() -> Result<(), String> {
                 Vec3 {
                     x: 0.0,
                     y: 0.0,
-                    z: 10.0,
+                    z: model.bounding_box.z * 1.35,
                 },
                 Vec3 {
                     x: 0.0,
@@ -99,7 +99,7 @@ fn main() -> Result<(), String> {
             }
         }
         Err(error) => {
-            // eprintln!("Error:",);
+            // let err = "\x1b[31m".to_string() + error + "\x1b[m";
             return Err(error.to_string());
         }
     };
@@ -156,9 +156,9 @@ fn rendering(
         model.draw(&mut shaders.get("classic").unwrap().clone(), camera);
     }
     if *render == Render::TextureShader {
-        if !toggle_texture_mode(false) {
-            toggle_texture_mode(true);
-        }
+        // if !toggle_texture_mode(false) {
+        //     toggle_texture_mode(true);
+        // }
         model.draw(&mut shaders.get("outline").unwrap().clone(), camera);
     }
     model.transform_matrix = Matrix4::identity();

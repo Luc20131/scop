@@ -44,7 +44,7 @@ impl ObjFile {
         let content = match read_file(&path.to_path_buf()) {
             Ok(content) => content,
             Err(err) => {
-                eprintln!("{}", err);
+                eprintln!("\x1b[{}m{}\x1b[m", 33, err);
                 return Err("failed to read file content");
             }
         };
@@ -65,11 +65,7 @@ impl ObjFile {
         };
         obj.parse(content);
         obj.modelise();
-        // obj.model.middle_offset =
-        let tmp = obj.get_middle_offset();
-        obj.model
-            .transform_matrix
-            .translate(-tmp.x, -tmp.y, -(tmp.z));
+        obj.set_middle_offset();
         Ok(Self {
             name: obj.name,
             path: obj.path,
@@ -300,7 +296,7 @@ impl ObjFile {
         }
     }
 
-    pub fn get_middle_offset(&self) -> Vec3 {
+    pub fn set_middle_offset(&mut self) {
         let mut max = Vec3::new(0.0, 0.0, 0.0);
         let mut min = Vec3::new(0.0, 0.0, 0.0);
         for vertex in &self.vertex {
@@ -323,8 +319,11 @@ impl ObjFile {
                 min.z = vertex.z
             }
         }
-        println!("min: {:?}\nmax: {:?}", min, max);
-        (max + min).scalar(0.5)
+        self.model.bounding_box = max - min;
+        self.model.middle_offset = (max + min).scalar(-0.5);
+        self.model
+            .transform_matrix
+            .translate_v(self.model.middle_offset);
     }
 }
 

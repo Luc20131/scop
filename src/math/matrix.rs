@@ -114,6 +114,12 @@ where
         self.value[11] = self.value[11] + z;
     }
 
+    pub fn translate_v(&mut self, v: Vec3) {
+        self.value[3] = self.value[3] + T::from(v.x);
+        self.value[7] = self.value[7] + T::from(v.y);
+        self.value[11] = self.value[11] + T::from(v.z);
+    }
+
     pub fn rotate(&mut self, x: f32, y: f32, z: f32)
     where
         T: From<f32> + std::ops::Mul<Output = T> + Copy + std::ops::Add<Output = T>,
