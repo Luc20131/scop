@@ -45,7 +45,6 @@ impl Texture {
         if self.is_set {
             return;
         }
-        // println!("Setup texture {}: {}", self.id, self.name.display());
         self.is_set = true;
         unsafe {
             gl::BindTexture(gl::TEXTURE_2D, self.id);

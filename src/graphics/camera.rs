@@ -127,7 +127,7 @@ impl Camera {
         self.rotate_cam(angles);
     }
 
-    pub fn input_check(&mut self, keys_state: &HashSet<Key>, joystick: Joystick, delta_time: f32) {
+    pub fn input_check(&mut self, keys_state: &HashSet<Key>, joystick: &Joystick, delta_time: f32) {
         if keys_state.contains(&self.binding.backward) {
             self.pos.z += self.speed * delta_time;
         } else if joystick.is_present() {

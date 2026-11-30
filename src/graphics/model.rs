@@ -44,5 +44,6 @@ impl Model {
                 self.transform_matrix.clone(),
             );
         }
+        self.transform_matrix = Matrix4::identity();
     }
 }

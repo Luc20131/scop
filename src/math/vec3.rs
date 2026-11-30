@@ -69,6 +69,10 @@ impl Vec3 {
             z: self.z * scalar,
         }
     }
+
+    pub fn magnitude(&self) -> f32 {
+        f32::sqrt(self.x * self.x + self.y * self.y + self.z * self.z)
+    }
 }
 
 impl Sub for Vec3 {

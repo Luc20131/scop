@@ -76,16 +76,9 @@ fn main() -> Result<(), String> {
                 let current_frame: f32 = window.get_time() as f32;
                 window.delta_time = current_frame - last_frame;
                 last_frame = current_frame;
-                camera.input_check(
-                    &window.key_pressed,
-                    window.joystick.clone(),
-                    window.delta_time,
-                );
+                camera.input_check(&window.key_pressed, &window.joystick, window.delta_time);
                 camera.update_camera_pos();
-                unsafe {
-                    gl::ClearColor(0.0, 0.01, 0.1, 1.0);
-                    gl::Clear(gl::COLOR_BUFFER_BIT | gl::DEPTH_BUFFER_BIT);
-                }
+                Window::clear_frame();
                 rendering(
                     &mut render,
                     &mut window,
@@ -146,7 +139,6 @@ fn rendering(
             current_shader.set_vec3("light.specular", light.specular.rgb_to_array().as_slice());
             current_shader.set_vec3("light.position", light.pos.as_array().as_slice());
             light.draw(camera);
-            // light.model.transform_matrix = Matrix4::identity();
             model.draw(&mut current_shader, camera);
         }
     }
@@ -161,7 +153,6 @@ fn rendering(
         // }
         model.draw(&mut shaders.get("outline").unwrap().clone(), camera);
     }
-    model.transform_matrix = Matrix4::identity();
 }
 
 fn shader_switch() -> Render {

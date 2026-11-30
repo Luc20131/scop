@@ -94,8 +94,7 @@ void main()
         vec4 alpha_tex;
         if (has_alpha_tex == 1) {
             alpha_tex = texture(alphaTexture, TexCoord);
-            if (alpha_tex.a < 0.05)
-                discard;
+
         }
         else {
             alpha_tex.a = material.d;

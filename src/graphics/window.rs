@@ -130,4 +130,11 @@ impl Window {
     pub fn get_size(&self) -> (i32, i32) {
         self.window_handle.get_size()
     }
+
+    pub fn clear_frame() {
+        unsafe {
+            gl::ClearColor(0.0, 0.01, 0.1, 1.0);
+            gl::Clear(gl::COLOR_BUFFER_BIT | gl::DEPTH_BUFFER_BIT);
+        }
+    }
 }
