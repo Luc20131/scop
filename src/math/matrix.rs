@@ -1,6 +1,8 @@
-use crate::math::vec3::Vec3;
+use std::fmt::Debug;
 
-#[derive(Debug, Clone)]
+use crate::math::{quaternions::Quaternion, vec3::Vec3};
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct Matrix4<T> {
     pub value: [T; 16],
 }
@@ -122,7 +124,7 @@ where
 
     pub fn rotate(&mut self, x: f32, y: f32, z: f32)
     where
-        T: From<f32> + std::ops::Mul<Output = T> + Copy + std::ops::Add<Output = T>,
+        T: From<f32> + std::ops::Mul<Output = T> + Copy + std::ops::Add<Output = T> + Debug,
     {
         let cos_z = f32::cos(z);
         let sin_z = f32::sin(z);
@@ -140,6 +142,7 @@ where
         rot_mat.value[8] = T::from(-sin_y);
         rot_mat.value[9] = T::from(cos_y * sin_x);
         rot_mat.value[10] = T::from(cos_y * cos_x);
+        println!("{:?}", rot_mat);
         self.value = self.multiply(rot_mat).value;
     }
 
@@ -165,6 +168,21 @@ where
         }
         res
     }
+
+    pub fn to_quaternion(&self) -> Quaternion
+    where
+        f32: From<T> + std::ops::Add<Output = f32> + std::ops::Sub<Output = f32>,
+    {
+        let w =
+            (1.0 + f32::from(self.value[0]) + f32::from(self.value[5]) + f32::from(self.value[10]))
+                .sqrt()
+                * 0.5;
+        let d_w = 4.0 * w;
+        let x = (f32::from(self.value[9]) - f32::from(self.value[6])) / d_w;
+        let y = (f32::from(self.value[2]) - f32::from(self.value[8])) / d_w;
+        let z = (f32::from(self.value[4]) - f32::from(self.value[1])) / d_w;
+        Quaternion::new(w, x, y, z)
+    }
 }
 
 fn sub_mult_proc<T>(a: [T; 4], b: [T; 4]) -> T
@@ -172,4 +190,58 @@ where
     T: std::ops::Mul<Output = T> + Copy + std::ops::Add<Output = T>,
 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]
+}
+
+#[cfg(test)]
+mod tests_temporary {
+    use super::*;
+
+    #[test]
+    fn test_scale() {
+        let mut matrix = Matrix4::identity();
+        matrix = matrix.scale(2.0);
+        let expected = Matrix4 {
+            value: [
+                2.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 1.0,
+            ],
+        };
+        assert_eq!(matrix, expected);
+    }
+
+    #[test]
+    fn test_translate() {
+        let mut matrix = Matrix4::identity();
+        matrix.translate(1.0, 2.0, 3.0);
+        let expected = Matrix4 {
+            value: [
+                1.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 2.0, 0.0, 0.0, 1.0, 3.0, 0.0, 0.0, 0.0, 1.0,
+            ],
+        };
+        assert_eq!(matrix, expected);
+    }
+
+    #[test]
+    fn test_translate_v() {
+        let mut matrix = Matrix4::identity();
+        matrix.translate_v(Vec3::new(1.0, 2.0, 3.0));
+        let expected = Matrix4 {
+            value: [
+                1.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 2.0, 0.0, 0.0, 1.0, 3.0, 0.0, 0.0, 0.0, 1.0,
+            ],
+        };
+        assert_eq!(matrix, expected);
+    }
+
+    // #[test]
+    // fn test_rotate() {
+    //     let mut matrix = Matrix4::identity();
+    //     matrix.rotate(45.0_f32, 30.0_f32, 20.0_f32);
+    //     let expected = Matrix4 {
+    //         value: [
+    //             0.591549, -0.235702, 0.371493, 0.0, 0.084608, 0.632467, -0.755155, 0.0, -0.217399,
+    //             0.906243, -0.436126, 0.0, 0.0, 0.0, 0.0, 1.0,
+    //         ],
+    //     };
+    //     assert_eq!(matrix, expected);
+    // }
 }

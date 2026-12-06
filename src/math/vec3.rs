@@ -1,5 +1,7 @@
 use std::ops::{Add, Sub};
 
+use crate::math::quaternions::Quaternion;
+
 #[derive(Debug, Copy)]
 pub struct Vec3 {
     pub x: f32,
@@ -42,12 +44,13 @@ impl Vec3 {
     }
 
     /// Normalize the concerned Vec3
-    pub fn normalize(&mut self) -> Vec3 {
+    pub fn normalize(&self) -> Vec3 {
         let v_norm = f32::sqrt(self.x * self.x + self.y * self.y + self.z * self.z);
-        self.x /= v_norm;
-        self.y /= v_norm;
-        self.z /= v_norm;
-        self.clone()
+        Vec3 {
+            x: self.x / v_norm,
+            y: self.y / v_norm,
+            z: self.z / v_norm,
+        }
     }
 
     pub fn cross(&mut self, v2: Vec3) -> Vec3 {
@@ -72,6 +75,18 @@ impl Vec3 {
 
     pub fn magnitude(&self) -> f32 {
         f32::sqrt(self.x * self.x + self.y * self.y + self.z * self.z)
+    }
+
+    pub fn q_rotate(&self, q: &Quaternion) -> Self {
+        let p = Quaternion::new(0.0, self.x, self.y, self.z);
+        let q_ = q.conjugate();
+        let mut res = q.multiply(p);
+        res = res.multiply(q_);
+        Self {
+            x: res.x,
+            y: res.y,
+            z: res.z,
+        }
     }
 }
 

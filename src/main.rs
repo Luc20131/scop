@@ -5,7 +5,6 @@ use scop::graphics::mesh::toggle_texture_mode;
 use scop::graphics::model::Model;
 use scop::graphics::shaders::{Shader, load_shaders_from_file};
 use scop::graphics::window::Window;
-use scop::math::matrix::Matrix4;
 use scop::math::vec3::Vec3;
 use scop::parsers::mtl_parser::RGB;
 use scop::parsers::obj_parser::ObjFile;
