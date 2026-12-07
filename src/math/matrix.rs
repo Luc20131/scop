@@ -142,7 +142,6 @@ where
         rot_mat.value[8] = T::from(-sin_y);
         rot_mat.value[9] = T::from(cos_y * sin_x);
         rot_mat.value[10] = T::from(cos_y * cos_x);
-        println!("{:?}", rot_mat);
         self.value = self.multiply(rot_mat).value;
     }
 

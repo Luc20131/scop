@@ -2,7 +2,7 @@ use std::path::Path;
 
 use crate::{
     graphics::{camera::Camera, model::Model, shaders::Shader},
-    math::vec3::Vec3,
+    math::{matrix::Matrix4, vec3::Vec3},
     parsers::{mtl_parser::RGB, obj_parser::ObjFile},
 };
 
@@ -39,10 +39,11 @@ impl Light {
     }
 
     pub fn draw(&mut self, camera: &Camera) {
-        // self.model
-        //     .transform_matrix
-        //     .translate(self.pos.x, self.pos.y, self.pos.z);
+        self.model
+            .transform_matrix
+            .translate(self.pos.x, self.pos.y, self.pos.z);
         self.model.draw(&mut self.shader, camera);
+        self.model.transform_matrix = Matrix4::identity();
     }
 
     pub fn ambient(&self) -> RGB {
