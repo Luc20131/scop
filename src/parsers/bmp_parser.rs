@@ -53,7 +53,7 @@ struct DibHeader {
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]
-#[allow(unused)]
+// #[allow(unused)]
 #[repr(C)]
 pub struct BGRA {
     blue: u8,

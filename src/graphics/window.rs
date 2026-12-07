@@ -11,6 +11,12 @@ pub struct MouseState {
     pub cursor_pos: (f64, f64),
 }
 
+pub struct Times {
+    pub delta_time: f64,
+    pub last_frame: f64,
+    pub current: f64,
+}
+
 pub struct Window {
     glfw: glfw::Glfw,
     window_handle: glfw::PWindow,
@@ -21,7 +27,7 @@ pub struct Window {
     pub joystick: Joystick,
     pub ratio: f32,
     pub proj_matrix: Matrix4<f32>,
-    pub delta_time: f32,
+    pub times: Times,
 }
 
 impl Window {
@@ -61,7 +67,11 @@ impl Window {
                 0.1,
                 10000.0,
             ),
-            delta_time: 0.0,
+            times: Times {
+                delta_time: 0.0,
+                last_frame: 0.0,
+                current: 0.0,
+            },
         }
     }
 
@@ -114,24 +124,25 @@ impl Window {
         self.glfw.get_time()
     }
 
-    pub fn update_fps_title(&mut self, last_time: f64) -> f64 {
+    pub fn update_fps_title(&mut self) {
         self.frame_count += 1;
-        let time = self.glfw.get_time();
-        if time - last_time >= 1.0 {
+        self.times.current = self.glfw.get_time();
+        if self.times.current - self.times.last_frame >= 1.0 {
             let fps = self.frame_count.to_string();
             let fps_str: &str = &fps;
             self.window_handle.set_title(fps_str);
             self.frame_count = 0;
-            return time;
         }
-        last_time
     }
 
     pub fn get_size(&self) -> (i32, i32) {
         self.window_handle.get_size()
     }
 
-    pub fn clear_frame() {
+    pub fn clear_frame(&mut self) {
+        let current_frame: f64 = self.get_time();
+        self.times.delta_time = current_frame - self.times.last_frame;
+        self.times.last_frame = current_frame;
         unsafe {
             gl::ClearColor(0.0, 0.01, 0.1, 1.0);
             gl::Clear(gl::COLOR_BUFFER_BIT | gl::DEPTH_BUFFER_BIT);

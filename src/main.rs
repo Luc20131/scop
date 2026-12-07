@@ -5,7 +5,6 @@ use scop::graphics::mesh::toggle_texture_mode;
 use scop::graphics::model::Model;
 use scop::graphics::shaders::{Shader, load_shaders_from_file};
 use scop::graphics::window::Window;
-use scop::math::matrix::Matrix4;
 use scop::math::vec3::Vec3;
 use scop::parsers::mtl_parser::RGB;
 use scop::parsers::obj_parser::ObjFile;
@@ -38,18 +37,14 @@ fn main() -> Result<(), String> {
                 green: 0.6,
                 blue: 0.6,
             });
-            light.model.transform_matrix = light.model.transform_matrix.scale(0.1);
+            // light.model.transform_matrix = light.model.transform_matrix.scale(0.1);
             println!(
                 "Obj vertex : {}\nMtl files nb: {}",
                 obj.vertex.len(),
                 obj.mtl_files.len()
             );
-
-            // let pos_offset = obj.get_middle_offset();
             let mut model = obj.model;
-            let mut time = window.get_time();
             let mut camera: Camera = Camera::new(&window.proj_matrix);
-            // println!("{:?}\n{:?}", model.transform_matrix, pos_offset);
             camera.move_cam(
                 Vec3 {
                     x: 0.0,
@@ -68,17 +63,17 @@ fn main() -> Result<(), String> {
                 gl::Enable(gl::BLEND);
                 gl::BlendFuncSeparate(gl::SRC_ALPHA, gl::ONE_MINUS_SRC_ALPHA, gl::ONE, gl::ZERO);
             }
-            let mut last_frame = 0.0;
             let mut _index: usize = 0;
             let mut render = Render::GrayShader;
 
             while !window.should_close() {
-                let current_frame: f32 = window.get_time() as f32;
-                window.delta_time = current_frame - last_frame;
-                last_frame = current_frame;
-                camera.input_check(&window.key_pressed, &window.joystick, window.delta_time);
+                camera.input_check(
+                    &window.key_pressed,
+                    &window.joystick,
+                    window.times.delta_time as f32,
+                );
                 camera.update_camera_pos();
-                Window::clear_frame();
+                window.clear_frame();
                 rendering(
                     &mut render,
                     &mut window,
@@ -87,7 +82,7 @@ fn main() -> Result<(), String> {
                     &mut camera,
                     &mut model,
                 );
-                time = window.update_fps_title(time);
+                window.update_fps_title();
                 window.update();
             }
         }
@@ -115,17 +110,19 @@ fn rendering(
         *render = shader_switch();
         window.key_pressed.remove(&Key::N);
     }
-    if window.key_pressed.contains(&Key::L) {
+    if window.key_pressed.contains(&Key::Y) {
         model.render_type = gl::LINE;
     }
-    if window.key_pressed.contains(&Key::O) {
+    if window.key_pressed.contains(&Key::U) {
         model.render_type = gl::FILL;
     }
     if window.key_pressed.contains(&Key::Num2) {
         light.pos.x += 1.0;
+        light.model.transform_matrix.translate(1.0, 0.0, 0.0);
     }
     if window.key_pressed.contains(&Key::Num1) {
         light.pos.x -= 1.0;
+        light.model.transform_matrix.translate(-1.0, 0.0, 0.0);
     }
     if *render == Render::LightShader {
         if let Some(tmp_shader) = shaders.get("light") {
@@ -143,7 +140,9 @@ fn rendering(
         }
     }
     if *render == Render::GrayShader {
-        model.transform_matrix.rotate(0.0, window.delta_time, 0.0);
+        model
+            .transform_matrix
+            .rotate(0.0, window.times.delta_time as f32, 0.0);
 
         model.draw(&mut shaders.get("classic").unwrap().clone(), camera);
     }

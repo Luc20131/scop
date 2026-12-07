@@ -23,25 +23,29 @@ pub struct Light {
 
 impl Light {
     pub fn new(shader: Shader) -> Self {
-        Self {
-            // color: RGB::default(),
-            pos: Vec3::new(0.0, 10.0, 0.0),
-            model: ObjFile::new(Path::new("resources/cube.obj")).unwrap().model,
-            shader,
-            linear: 0.000007,
-            quadratic: 0.000004,
-            ambient: RGB::default(),
-            diffuse: RGB::default(),
-            specular: RGB::default(),
-            // directionnal: false,
-            // dir: Vec3::new(0.0, -1.0, -1.0),
+        if let Ok(mut obj) = ObjFile::new(Path::new("resources/cube.obj")) {
+            let pos = Vec3::new(0.0, 50.0, 0.0);
+            obj.model.transform_matrix.translate(pos.x, pos.y, pos.z);
+
+            return Self {
+                // color: RGB::default(),
+                pos,
+                model: obj.model,
+                shader,
+                linear: 0.000007,
+                quadratic: 0.000004,
+                ambient: RGB::default(),
+                diffuse: RGB::default(),
+                specular: RGB::default(),
+                // directionnal: false,
+                // dir: Vec3::new(0.0, -1.0, -1.0),
+            };
+        } else {
+            panic!("Light model failed to load");
         }
     }
 
     pub fn draw(&mut self, camera: &Camera) {
-        // self.model
-        //     .transform_matrix
-        //     .translate(self.pos.x, self.pos.y, self.pos.z);
         self.model.draw(&mut self.shader, camera);
     }
 
