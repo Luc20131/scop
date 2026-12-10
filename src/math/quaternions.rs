@@ -68,7 +68,7 @@ impl Quaternion {
         }
         let new_axis = axis.normalize();
         let mut tmp = half_angle.cos();
-        if tmp < 1e-7 {
+        if tmp < 1e-8 {
             tmp = 0.0;
         }
         Self {
@@ -105,10 +105,27 @@ impl Quaternion {
             ],
         }
     }
+
+    pub fn pure(&self) -> Vec3 {
+        Vec3 {
+            x: self.x,
+            y: self.y,
+            z: self.z,
+        }
+    }
+}
+
+impl Mul for Quaternion {
+    type Output = Quaternion;
+    fn mul(self, rhs: Self) -> Self::Output {
+        let tmp: Self = self.multiply(rhs);
+        tmp
+    }
 }
 
 #[cfg(test)]
 use std::f32::consts::PI;
+use std::{ops::Mul, process::Output};
 #[test]
 #[rustfmt::skip]
 

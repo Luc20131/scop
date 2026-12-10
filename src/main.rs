@@ -5,12 +5,15 @@ use scop::graphics::mesh::toggle_texture_mode;
 use scop::graphics::model::Model;
 use scop::graphics::shaders::{Shader, load_shaders_from_file};
 use scop::graphics::window::Window;
+use scop::math::math_utils::radians;
+use scop::math::quaternions::Quaternion;
 use scop::math::vec3::Vec3;
 use scop::parsers::mtl_parser::RGB;
 use scop::parsers::obj_parser::ObjFile;
 use scop::utils::enums::Render;
 use std::collections::HashMap;
 use std::env;
+use std::f32::consts::PI;
 use std::path::Path;
 
 extern crate glfw;
@@ -43,12 +46,9 @@ fn main() -> Result<(), String> {
                 obj.vertex.len(),
                 obj.mtl_files.len()
             );
-
-            // let pos_offset = obj.get_middle_offset();
             let mut model = obj.model;
             let mut time = window.get_time();
             let mut camera: Camera = Camera::new(&window.proj_matrix);
-            // println!("{:?}\n{:?}", model.transform_matrix, pos_offset);
             camera.move_cam(
                 Vec3 {
                     x: 0.0,
@@ -71,6 +71,21 @@ fn main() -> Result<(), String> {
             let mut _index: usize = 0;
             let mut render = Render::GrayShader;
 
+            {
+                let mut oui: Quaternion = Quaternion::from_angle_axis(
+                    radians(90.0),
+                    Vec3 {
+                        x: 0.0,
+                        y: 1.0,
+                        z: 0.0,
+                    },
+                );
+                println!("{:?}", oui);
+                let mut oui2 = Quaternion::new(0.0, 1.0, 0.0, 0.0);
+
+                oui = oui.multiply(oui2).multiply(oui.conjugate());
+                println!("{:?}", oui);
+            }
             while !window.should_close() {
                 let current_frame: f32 = window.get_time() as f32;
                 window.delta_time = current_frame - last_frame;
@@ -143,7 +158,6 @@ fn rendering(
     }
     if *render == Render::GrayShader {
         model.transform_matrix.rotate(0.0, window.delta_time, 0.0);
-
         model.draw(&mut shaders.get("classic").unwrap().clone(), camera);
     }
     if *render == Render::TextureShader {
