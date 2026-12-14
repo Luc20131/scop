@@ -8,6 +8,25 @@ pub struct DualQuaternion {
     pub dual: Quaternion,
 }
 
+impl Default for DualQuaternion {
+    fn default() -> Self {
+        Self {
+            real: Quaternion {
+                w: 0.0,
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            dual: Quaternion {
+                w: 0.0,
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+        }
+    }
+}
+
 impl DualQuaternion {
     pub fn conjugate(&self) -> DualQuaternion {
         let q_r_ = self.real.conjugate();
@@ -63,6 +82,16 @@ impl Mul for DualQuaternion {
     type Output = DualQuaternion;
     fn mul(self, rhs: Self) -> Self::Output {
         Self {
+            real: self.real * rhs.real,
+            dual: self.real * rhs.dual + self.dual * rhs.real,
+        }
+    }
+}
+
+impl Mul for &DualQuaternion {
+    type Output = DualQuaternion;
+    fn mul(self, rhs: &DualQuaternion) -> Self::Output {
+        DualQuaternion {
             real: self.real * rhs.real,
             dual: self.real * rhs.dual + self.dual * rhs.real,
         }

@@ -46,18 +46,19 @@ fn main() -> Result<(), String> {
             let mut model = obj.model;
             let mut time = window.get_time();
             let mut camera: Camera = Camera::new(&window.proj_matrix);
-            // camera.move_cam(
-            //     Vec3 {
-            //         x: 0.0,
-            //         y: 0.0,
-            //         z: model.bounding_box.z * 1.35,
-            //     },
-            //     Vec3 {
-            //         x: 0.0,
-            //         y: 0.0,
-            //         z: 1.0,
-            //     },
-            // );
+            camera.move_cam(
+                Vec3 {
+                    x: 0.0,
+                    y: 0.0,
+                    z: model.bounding_box.z * 1.35,
+                },
+                0.0,
+                Vec3 {
+                    x: 0.0,
+                    y: 0.0,
+                    z: 1.0,
+                },
+            );
             unsafe {
                 gl::Enable(gl::DEPTH_TEST);
                 gl::DepthFunc(gl::LESS);

@@ -125,6 +125,18 @@ impl Add<Quaternion> for Quaternion {
     }
 }
 
+impl Add<Vec3> for Quaternion {
+    type Output = Quaternion;
+    fn add(self, rhs: Vec3) -> Self::Output {
+        Self {
+            w: self.w,
+            x: self.x + rhs.x,
+            y: self.y + rhs.y,
+            z: self.z + rhs.z,
+        }
+    }
+}
+
 impl Mul<f32> for Quaternion {
     type Output = Quaternion;
     fn mul(self, rhs: f32) -> Self::Output {
