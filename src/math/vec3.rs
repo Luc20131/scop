@@ -80,8 +80,8 @@ impl Vec3 {
     pub fn q_rotate(&self, q: &Quaternion) -> Self {
         let p = Quaternion::new(0.0, self.x, self.y, self.z);
         let q_ = q.conjugate();
-        let mut res = q.multiply(p);
-        res = res.multiply(q_);
+        let mut res = *q * p;
+        res = res * q_;
         Self {
             x: res.x,
             y: res.y,

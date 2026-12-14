@@ -1,16 +1,90 @@
-use crate::math::quaternions::Quaternion;
+use std::ops::{Add, Mul, Sub};
+
+use crate::math::{matrix::Matrix4, quaternions::Quaternion, vec3::Vec3};
 
 #[derive(PartialEq, Debug, Clone, Copy)]
 pub struct DualQuaternion {
-    pub q_r: Quaternion,
-    pub q_d: Quaternion,
+    pub real: Quaternion,
+    pub dual: Quaternion,
 }
 
 impl DualQuaternion {
-    fn multiply(&self, q2: DualQuaternion) -> Self {
+    pub fn conjugate(&self) -> DualQuaternion {
+        let q_r_ = self.real.conjugate();
+        let q_d_ = self.dual.conjugate();
         Self {
-            q_r: self.q_r.multiply(q2.q_r),
-            q_d: self.q_r * q2.q_d + self.q_d * q2.q_r,
+            real: q_r_,
+            dual: q_d_,
+        }
+    }
+    pub fn from_coord_and_angle_axis(pos: Vec3, angle: f32, axis: Vec3) -> Self {
+        let real = Quaternion::from_angle_axis(angle, axis).normalize();
+        let dual = (Quaternion {
+            w: 0.0,
+            x: pos.x,
+            y: pos.y,
+            z: pos.z,
+        } * real)
+            * 0.5;
+        Self { real, dual }
+    }
+
+    pub fn to_matrix(&self) -> Matrix4<f32> {
+        let w = self.real.w;
+        let x = self.real.x;
+        let y = self.real.y;
+        let z = self.real.z;
+
+        let t = (self.dual * 2.0) * self.real.conjugate();
+        Matrix4 {
+            value: [
+                1.0 - 2.0 * (y.powi(2) + z.powi(2)),
+                2.0 * (x * y - w * z),
+                2.0 * (x * z + w * y),
+                0.0,
+                2.0 * (x * y + w * z),
+                1.0 - 2.0 * (x.powi(2) + z.powi(2)),
+                2.0 * (y * z - w * x),
+                0.0,
+                2.0 * (x * z - w * y),
+                2.0 * (y * z + w * x),
+                1.0 - 2.0 * (x.powi(2) + y.powi(2)),
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+            ],
+        }
+    }
+}
+
+impl Mul for DualQuaternion {
+    type Output = DualQuaternion;
+    fn mul(self, rhs: Self) -> Self::Output {
+        Self {
+            real: self.real * rhs.real,
+            dual: self.real * rhs.dual + self.dual * rhs.real,
+        }
+    }
+}
+
+impl Add for DualQuaternion {
+    type Output = DualQuaternion;
+    fn add(self, rhs: Self) -> Self::Output {
+        Self {
+            real: self.real + rhs.real,
+            dual: self.dual + rhs.dual,
+        }
+    }
+}
+
+impl Sub for DualQuaternion {
+    type Output = DualQuaternion;
+    fn sub(self, rhs: Self) -> Self::Output {
+        Self {
+            real: self.real - rhs.real,
+            dual: self.dual - rhs.dual,
         }
     }
 }

@@ -18,15 +18,11 @@ impl Vao {
     }
 
     pub fn bind(&self) {
-        unsafe {
-            gl::BindVertexArray(self.id);
-        }
+        unsafe { gl::BindVertexArray(self.id) }
     }
 
     pub fn unbind(&self) {
-        unsafe {
-            gl::BindVertexArray(0);
-        }
+        unsafe { gl::BindVertexArray(0) }
     }
 }
 

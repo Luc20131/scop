@@ -13,33 +13,6 @@ impl Quaternion {
         Self { w, x, y, z }
     }
 
-    pub fn add(&self, other: Quaternion) -> Self {
-        Self {
-            w: self.w + other.w,
-            x: self.x + other.x,
-            y: self.y + other.y,
-            z: self.z + other.z,
-        }
-    }
-
-    pub fn subtract(&self, other: Quaternion) -> Self {
-        Self {
-            w: self.w - other.w,
-            x: self.x - other.x,
-            y: self.y - other.y,
-            z: self.z - other.z,
-        }
-    }
-
-    pub fn multiply(&self, other: Quaternion) -> Self {
-        Self {
-            w: self.w * other.w - self.x * other.x - self.y * other.y - self.z * other.z,
-            x: self.w * other.x + self.x * other.w + self.y * other.z - self.z * other.y,
-            y: self.w * other.y - self.x * other.z + self.y * other.w + self.z * other.x,
-            z: self.w * other.z + self.x * other.y - self.y * other.x + self.z * other.w,
-        }
-    }
-
     pub fn conjugate(&self) -> Self {
         Self {
             w: self.w,
@@ -113,29 +86,82 @@ impl Quaternion {
             z: self.z,
         }
     }
+
+    pub fn normalize(&mut self) -> Quaternion {
+        let norm = self.magnitude();
+        self.w /= norm;
+        self.x /= norm;
+        self.y /= norm;
+        self.z /= norm;
+        *self
+    }
+
+    pub fn normalized(&self) -> Quaternion {
+        self.clone().normalize()
+    }
 }
 
 impl Mul for Quaternion {
     type Output = Quaternion;
     fn mul(self, rhs: Self) -> Self::Output {
-        let tmp: Self = self.multiply(rhs);
-        tmp
+        Self {
+            w: self.w * rhs.w - self.x * rhs.x - self.y * rhs.y - self.z * rhs.z,
+            x: self.w * rhs.x + self.x * rhs.w + self.y * rhs.z - self.z * rhs.y,
+            y: self.w * rhs.y - self.x * rhs.z + self.y * rhs.w + self.z * rhs.x,
+            z: self.w * rhs.z + self.x * rhs.y - self.y * rhs.x + self.z * rhs.w,
+        }
+    }
+}
+
+impl Add<Quaternion> for Quaternion {
+    type Output = Quaternion;
+    fn add(self, rhs: Self) -> Self::Output {
+        Self {
+            w: self.w + rhs.w,
+            x: self.x + rhs.x,
+            y: self.y + rhs.y,
+            z: self.z + rhs.z,
+        }
+    }
+}
+
+impl Mul<f32> for Quaternion {
+    type Output = Quaternion;
+    fn mul(self, rhs: f32) -> Self::Output {
+        Self {
+            w: self.w * rhs,
+            x: self.x * rhs,
+            y: self.y * rhs,
+            z: self.z * rhs,
+        }
+    }
+}
+
+impl Sub for Quaternion {
+    type Output = Quaternion;
+    fn sub(self, rhs: Self) -> Self::Output {
+        Self {
+            w: self.w - rhs.w,
+            x: self.x - rhs.x,
+            y: self.y - rhs.y,
+            z: self.z - rhs.z,
+        }
     }
 }
 
 #[cfg(test)]
 use std::f32::consts::PI;
-use std::{ops::Mul, process::Output};
+use std::ops::{Add, Mul, Sub};
 #[test]
 #[rustfmt::skip]
 
 fn quaternions_test() {
     let q1 = Quaternion::new(1.0, 0.0, 4.0, 0.0);
     let q2 = Quaternion::new(0.0, 1.0, 2.0, 9.0);
-    assert_eq!(q1.multiply(q2), Quaternion { w: -8.0, x: 37.0, y: 2.0, z: 5.0 });
-    assert_eq!(q2.multiply(q1), Quaternion { w: -8.0, x: -35.0, y: 2.0, z: 13.0 });
-    assert_eq!(q1.add(q2), Quaternion { w: 1.0, x: 1.0, y: 6.0, z: 9.0});
-    assert_eq!(q1.subtract(q2), Quaternion { w: 1.0, x: -1.0, y: 2.0, z: -9.0 });
+    assert_eq!(q1 * q2, Quaternion { w: -8.0, x: 37.0, y: 2.0, z: 5.0 });
+    assert_eq!(q2 * q1, Quaternion { w: -8.0, x: -35.0, y: 2.0, z: 13.0 });
+    assert_eq!(q1 + q2, Quaternion { w: 1.0, x: 1.0, y: 6.0, z: 9.0});
+    assert_eq!(q1 * q2, Quaternion { w: 1.0, x: -1.0, y: 2.0, z: -9.0 });
     assert_eq!(q1.conjugate(), Quaternion {w: 1.0, x: 0.0, y: -4.0, z: 0.0});
     assert_eq!(q1.magnitude(), 4.1231055);
     assert_eq!(Quaternion::from_angle_axis(PI/2.0, Vec3 { x: 1.0, y: 0.0, z: 0.0 }), Quaternion::new(f32::sqrt(2.0)/2.0, f32::sqrt(2.0)/2.0, 0.0, 0.0));
