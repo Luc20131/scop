@@ -22,8 +22,8 @@ fn main() -> Result<(), String> {
         return Err("Missing argument".to_string());
     }
     let arg = env::args().nth(1).unwrap_or_default();
+    // let vec_obj_path: Vec<Path> = vec![Path::from(&arg)];
     let obj_path: &Path = Path::new(&arg);
-
     // Initialise window + openGL + shaders
     let mut window = Window::new(1920, 1080, "scop");
     window.init_gl();
@@ -78,6 +78,24 @@ fn main() -> Result<(), String> {
                 last_frame = current_frame;
                 camera.input_check(&window.key_pressed, &window.joystick, window.delta_time);
                 camera.update_camera_pos();
+                if window.path_drop_in.len() != 0 {
+                    if let Ok(new_obj) = ObjFile::new(window.path_drop_in.pop().unwrap().as_path())
+                    {
+                        model = new_obj.model;
+                        camera.move_cam(
+                            Vec3 {
+                                x: 0.0,
+                                y: 0.0,
+                                z: model.bounding_box.z * 1.35,
+                            },
+                            Vec3 {
+                                x: 0.0,
+                                y: 0.0,
+                                z: 1.0,
+                            },
+                        );
+                    }
+                }
                 Window::clear_frame();
                 rendering(
                     &mut render,
