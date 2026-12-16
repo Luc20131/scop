@@ -267,15 +267,15 @@ impl ObjFile {
                             mesh.vertices.push(0.0);
                         }
                         if let Some(normal) = face_elem.normals {
-                            let norm = self.normals[(normal - 1) as usize].clone();
+                            let norm = self.normals[(normal - 1) as usize];
                             mesh.vertices.push(norm.x);
                             mesh.vertices.push(norm.y);
                             mesh.vertices.push(norm.z);
                         } else {
                             let new_norm = compute_normal(
-                                self.vertex[(face[0].vertex - 1) as usize].clone(),
-                                self.vertex[(face[1].vertex - 1) as usize].clone(),
-                                self.vertex[(face[2].vertex - 1) as usize].clone(),
+                                self.vertex[(face[0].vertex - 1) as usize],
+                                self.vertex[(face[1].vertex - 1) as usize],
+                                self.vertex[(face[2].vertex - 1) as usize],
                             );
                             mesh.vertices.push(new_norm.x);
                             mesh.vertices.push(new_norm.y);
@@ -421,7 +421,7 @@ fn data_to_face(data: &str) -> Option<Face> {
 }
 
 fn compute_normal(v1: Vec3, v2: Vec3, v3: Vec3) -> Vec3 {
-    let mut edge1 = v2 - v1.clone();
+    let mut edge1 = v2 - v1;
     let edge2 = v3 - v1;
     edge1.cross(edge2).normalize()
 }

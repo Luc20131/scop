@@ -84,7 +84,7 @@ impl Camera {
     /// Set Camera pos in ```pos```
     pub fn set_pos(&mut self, pos: Vec3) {
         self.pos = pos;
-        self.view = Matrix4::<f32>::look_at(self.pos.clone(), self.front.clone(), self.up.clone());
+        self.view = Matrix4::<f32>::look_at(self.pos, self.front, self.up);
     }
 
     /// change Camera orientation
@@ -100,11 +100,7 @@ impl Camera {
         };
         let front = Vec3::normalized(p);
 
-        self.view = Matrix4::<f32>::look_at(
-            self.pos.clone(),
-            self.pos.clone() + front.clone(),
-            self.up.clone(),
-        );
+        self.view = Matrix4::<f32>::look_at(self.pos, self.pos + front, self.up);
     }
 
     pub fn update_camera_pos(&mut self) {
@@ -115,11 +111,7 @@ impl Camera {
         };
         self.front = Vec3::normalized(p);
 
-        self.view = Matrix4::<f32>::look_at(
-            self.pos.clone(),
-            self.pos.clone() + self.front.clone(),
-            self.up.clone(),
-        );
+        self.view = Matrix4::<f32>::look_at(self.pos, self.pos + self.front, self.up);
     }
 
     pub fn move_cam(&mut self, pos: Vec3, angles: Vec3) {

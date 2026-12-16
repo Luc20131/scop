@@ -5,7 +5,6 @@ use scop::graphics::mesh::toggle_texture_mode;
 use scop::graphics::model::Model;
 use scop::graphics::shaders::{Shader, load_shaders_from_file};
 use scop::graphics::window::Window;
-use scop::math::matrix::Matrix4;
 use scop::math::vec3::Vec3;
 use scop::parsers::mtl_parser::RGB;
 use scop::parsers::obj_parser::ObjFile;
@@ -78,23 +77,22 @@ fn main() -> Result<(), String> {
                 last_frame = current_frame;
                 camera.input_check(&window.key_pressed, &window.joystick, window.delta_time);
                 camera.update_camera_pos();
-                if window.path_drop_in.len() != 0 {
-                    if let Ok(new_obj) = ObjFile::new(window.path_drop_in.pop().unwrap().as_path())
-                    {
-                        model = new_obj.model;
-                        camera.move_cam(
-                            Vec3 {
-                                x: 0.0,
-                                y: 0.0,
-                                z: model.bounding_box.z * 1.35,
-                            },
-                            Vec3 {
-                                x: 0.0,
-                                y: 0.0,
-                                z: 1.0,
-                            },
-                        );
-                    }
+                if !window.path_drop_in.is_empty()
+                    && let Ok(new_obj) = ObjFile::new(window.path_drop_in.pop().unwrap().as_path())
+                {
+                    model = new_obj.model;
+                    camera.move_cam(
+                        Vec3 {
+                            x: 0.0,
+                            y: 0.0,
+                            z: model.bounding_box.z * 1.35,
+                        },
+                        Vec3 {
+                            x: 0.0,
+                            y: 0.0,
+                            z: 1.0,
+                        },
+                    );
                 }
                 Window::clear_frame();
                 rendering(
@@ -145,20 +143,20 @@ fn rendering(
     if window.key_pressed.contains(&Key::Num1) {
         light.pos.x -= 1.0;
     }
-    if *render == Render::LightShader {
-        if let Some(tmp_shader) = shaders.get("light") {
-            let mut current_shader = tmp_shader.clone();
-            current_shader.use_prog();
-            current_shader.set_float("light.constant", 1.0);
-            current_shader.set_float("light.linear", light.linear);
-            current_shader.set_float("light.quadratic", light.quadratic);
-            current_shader.set_vec3("light.ambient", light.ambient.rgb_to_array().as_slice());
-            current_shader.set_vec3("light.diffuse", light.diffuse.rgb_to_array().as_slice());
-            current_shader.set_vec3("light.specular", light.specular.rgb_to_array().as_slice());
-            current_shader.set_vec3("light.position", light.pos.as_array().as_slice());
-            light.draw(camera);
-            model.draw(&mut current_shader, camera);
-        }
+    if *render == Render::LightShader
+        && let Some(tmp_shader) = shaders.get("light")
+    {
+        let mut current_shader = tmp_shader.clone();
+        current_shader.use_prog();
+        current_shader.set_float("light.constant", 1.0);
+        current_shader.set_float("light.linear", light.linear);
+        current_shader.set_float("light.quadratic", light.quadratic);
+        current_shader.set_vec3("light.ambient", light.ambient.rgb_to_array().as_slice());
+        current_shader.set_vec3("light.diffuse", light.diffuse.rgb_to_array().as_slice());
+        current_shader.set_vec3("light.specular", light.specular.rgb_to_array().as_slice());
+        current_shader.set_vec3("light.position", light.pos.as_array().as_slice());
+        light.draw(camera);
+        model.draw(&mut current_shader, camera);
     }
     if *render == Render::GrayShader {
         model.transform_matrix.rotate(0.0, window.delta_time, 0.0);

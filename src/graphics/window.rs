@@ -2,10 +2,10 @@ use glfw::{Action, Context, Joystick, Key, MouseButton, SwapInterval, WindowEven
 use std::{
     collections::{HashMap, HashSet},
     f32::consts::PI,
-    path::{Path, PathBuf},
+    path::PathBuf,
 };
 
-use crate::{graphics::window, math::matrix::Matrix4};
+use crate::math::matrix::Matrix4;
 
 pub struct MouseState {
     pub mouse_buttons: HashMap<MouseButton, bool>,
@@ -90,13 +90,12 @@ impl Window {
     }
 
     fn process_events(&mut self) {
-        // let mut path_buf = &self.path_drop_in;
         for (_, event) in glfw::flush_messages(&self.events) {
             match event {
                 glfw::WindowEvent::FileDrop(path_buf) => {
                     let tmp = path_buf.first().unwrap();
                     self.path_drop_in.push(tmp.clone());
-                    println!("Droped {}", tmp.as_os_str().display());
+                    println!("File droped {}", tmp.as_os_str().display());
                 }
                 glfw::WindowEvent::FramebufferSize(width, height) => unsafe {
                     gl::Viewport(0, 0, width, height);

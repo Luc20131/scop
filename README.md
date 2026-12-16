@@ -21,18 +21,21 @@ execution. Cargo conventionally uses `Cargo.toml` at the project root and
 
 ## Features
 
-- Loading and parsing Wavefront OBJ (`.obj`) files.
-- Rendering a 3D model in a graphical window.
-- Loading sample models from the `resources/` directory.
-- Handling vertices, faces, and texture coordinates.
-- Model transformations: translation, rotation, and scaling.
-- Loading and parsing Wavefront Material Template Library (`.mtl`) files.
-- Applying materials defined in MTL files to the corresponding OBJ faces.
-- Support for `map_Kd` diffuse texture maps defined in MTL files.
-- Support for `map_d` transparency/alpha texture maps defined in MTL files.
-- Support for `map_bump` bump/normal texture maps defined in MTL files.
-- Keyboard and/or mouse input handling.
-- Error handling for invalid or unreadable model files.
+- ✅ Loading and parsing Wavefront OBJ (`.obj`) files.
+- ✅ Rendering a 3D model in a graphical window.
+- ✅ Loading sample models from the `resources/` directory.
+- ✅ Loading dragged and droped `.obj` files in the window.
+- ✅ Handling vertices, faces, and texture coordinates.
+- ✅ Model transformations: translation, rotation, and scaling.
+- ✅ Loading and parsing Wavefront Material Template Library (`.mtl`) files.
+- ✅ Applying materials defined in MTL files to the corresponding OBJ faces.
+- ✅ Support for `map_Kd` diffuse texture maps defined in MTL files.
+- ✅ Support for `map_d` transparency/alpha texture maps defined in MTL files.
+- 🔁 Support for `map_bump` bump/normal texture maps defined in MTL files.
+- ✅ Keyboard input handling.
+- 🔁 Mouse input handling
+- ✅ Simple gamepad input handling.
+- ✅ Error handling for invalid or unreadable model files.
 
 ## Instructions
 
@@ -145,6 +148,7 @@ the selected 3D object.
     ├── main.rs
     ├── graphics
     ├── maths
+    ├── utils
     └── parsers
 ```
 

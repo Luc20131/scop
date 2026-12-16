@@ -9,11 +9,7 @@ pub struct Vec3 {
 
 impl Clone for Vec3 {
     fn clone(&self) -> Self {
-        Vec3 {
-            x: (self.x),
-            y: (self.y),
-            z: (self.z),
-        }
+        *self
     }
 }
 
@@ -47,7 +43,7 @@ impl Vec3 {
         self.x /= v_norm;
         self.y /= v_norm;
         self.z /= v_norm;
-        self.clone()
+        *self
     }
 
     pub fn cross(&mut self, v2: Vec3) -> Vec3 {
