@@ -2,9 +2,10 @@ use glfw::{Action, Context, Joystick, Key, MouseButton, SwapInterval, WindowEven
 use std::{
     collections::{HashMap, HashSet},
     f32::consts::PI,
+    path::{Path, PathBuf},
 };
 
-use crate::math::matrix::Matrix4;
+use crate::{graphics::window, math::matrix::Matrix4};
 
 pub struct MouseState {
     pub mouse_buttons: HashMap<MouseButton, bool>,
@@ -22,6 +23,7 @@ pub struct Window {
     pub ratio: f32,
     pub proj_matrix: Matrix4<f32>,
     pub delta_time: f32,
+    pub path_drop_in: Vec<PathBuf>,
 }
 
 impl Window {
@@ -62,6 +64,7 @@ impl Window {
                 10000.0,
             ),
             delta_time: 0.0,
+            path_drop_in: vec![],
         }
     }
 
@@ -72,6 +75,7 @@ impl Window {
                 .get_proc_address(symbol)
                 .map_or(std::ptr::null(), |f| f as *const _)
         });
+        self.window_handle.set_drag_and_drop_polling(true);
         self.glfw.set_swap_interval(SwapInterval::Sync(1));
     }
 
@@ -80,14 +84,20 @@ impl Window {
     }
 
     pub fn update(&mut self) {
-        self.process_events();
         self.glfw.poll_events();
+        self.process_events();
         self.window_handle.swap_buffers();
     }
 
     fn process_events(&mut self) {
+        // let mut path_buf = &self.path_drop_in;
         for (_, event) in glfw::flush_messages(&self.events) {
             match event {
+                glfw::WindowEvent::FileDrop(path_buf) => {
+                    let tmp = path_buf.first().unwrap();
+                    self.path_drop_in.push(tmp.clone());
+                    println!("Droped {}", tmp.as_os_str().display());
+                }
                 glfw::WindowEvent::FramebufferSize(width, height) => unsafe {
                     gl::Viewport(0, 0, width, height);
                     self.ratio = width as f32 / height as f32;
