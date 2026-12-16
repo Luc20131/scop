@@ -1,4 +1,5 @@
 use crate::math::{matrix::Matrix4, vec3::Vec3};
+use std::ops::{Add, Mul, Sub};
 
 #[derive(PartialEq, Debug, Clone, Copy)]
 pub struct Quaternion {
@@ -8,9 +9,29 @@ pub struct Quaternion {
     pub z: f32,
 }
 
+impl Default for Quaternion {
+    fn default() -> Self {
+        Self {
+            w: 0.0,
+            x: 0.0,
+            y: 0.0,
+            z: 0.0,
+        }
+    }
+}
+
 impl Quaternion {
     pub fn new(w: f32, x: f32, y: f32, z: f32) -> Self {
         Self { w, x, y, z }
+    }
+
+    pub fn identity() -> Self {
+        Quaternion {
+            w: 0.0,
+            x: 0.0,
+            y: 1.0,
+            z: 0.0,
+        }
     }
 
     pub fn conjugate(&self) -> Self {
@@ -162,21 +183,40 @@ impl Sub for Quaternion {
 }
 
 #[cfg(test)]
-use std::f32::consts::PI;
-use std::ops::{Add, Mul, Sub};
-#[test]
 #[rustfmt::skip]
 
-fn quaternions_test() {
-    let q1 = Quaternion::new(1.0, 0.0, 4.0, 0.0);
-    let q2 = Quaternion::new(0.0, 1.0, 2.0, 9.0);
-    assert_eq!(q1 * q2, Quaternion { w: -8.0, x: 37.0, y: 2.0, z: 5.0 });
-    assert_eq!(q2 * q1, Quaternion { w: -8.0, x: -35.0, y: 2.0, z: 13.0 });
-    assert_eq!(q1 + q2, Quaternion { w: 1.0, x: 1.0, y: 6.0, z: 9.0});
-    assert_eq!(q1 * q2, Quaternion { w: 1.0, x: -1.0, y: 2.0, z: -9.0 });
-    assert_eq!(q1.conjugate(), Quaternion {w: 1.0, x: 0.0, y: -4.0, z: 0.0});
-    assert_eq!(q1.magnitude(), 4.1231055);
-    assert_eq!(Quaternion::from_angle_axis(PI/2.0, Vec3 { x: 1.0, y: 0.0, z: 0.0 }), Quaternion::new(f32::sqrt(2.0)/2.0, f32::sqrt(2.0)/2.0, 0.0, 0.0));
-    let tmp = Quaternion::from_angle_axis(PI, Vec3 { x: 0.0, y: 0.0, z: 1.0 });
-    assert_eq!(Vec3::new(1.0, 0.0, 0.0).q_rotate(&tmp), Vec3::new(-1.0, 0.0, 0.0));
+mod q_test {
+    use std::f32::consts::PI;
+    use crate::math::math_utils::radians;
+
+use super::*;
+
+    #[test]
+    fn quaternions_creation_test() {
+        assert_eq!(Quaternion::from_angle_axis(PI/2.0, Vec3 { x: 1.0, y: 0.0, z: 0.0 }), Quaternion::new(f32::sqrt(2.0)/2.0, f32::sqrt(2.0)/2.0, 0.0, 0.0));
+
+    }
+ #[test]
+    fn quaternions_math_test() {
+        let q1 = Quaternion::new(1.0, 0.0, 4.0, 0.0);
+        let q2 = Quaternion::new(0.0, 1.0, 2.0, 9.0);
+        assert_eq!(q1.conjugate(), Quaternion {w: 1.0, x: 0.0, y: -4.0, z: 0.0});
+        assert_eq!(q1.magnitude(), 4.1231055);
+        assert_eq!(q1 + q2, Quaternion { w: 1.0, x: 1.0, y: 6.0, z: 9.0});
+        assert_eq!(q1 - q2, Quaternion { w: 1.0, x: -1.0, y: 2.0, z: -9.0 });
+        assert_eq!(q1 * q2, Quaternion { w: -8.0, x: 37.0, y: 2.0, z: 5.0 });
+        assert_eq!(q2 * q1, Quaternion { w: -8.0, x: -35.0, y: 2.0, z: 13.0 });
+
+    }
+    #[test]
+    fn quaternions_functionnal_test() {
+        let tmp = Quaternion::from_angle_axis(PI, Vec3 { x: 0.0, y: 0.0, z: 1.0 });
+        assert_eq!(Vec3::new(1.0, 0.0, 0.0).q_rotate(&tmp), Vec3::new(-1.0, 0.0, 0.0), "Vector Rotation");
+        let tmp_q = Quaternion::new(0.0, 0.0, 1.0, 0.0);
+        let mut mat = Matrix4::identity();
+        mat.translate(1.0, 0.0, 0.0);
+        mat.rotate(0.0, 0.0, -90.0);
+        assert_eq!(mat.to_quaternion(), tmp_q);
+        assert_eq!(tmp_q.to_matrix(), mat);
+    }
 }

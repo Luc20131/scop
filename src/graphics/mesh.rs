@@ -155,7 +155,7 @@ impl Mesh {
             self.material.specular_color().rgb_to_array().as_slice(),
         );
         shader.set_float("material.d", self.material.d);
-        shader.set_vec3("viewPos", &camera.pos.as_array());
+        shader.set_vec3("viewPos", &camera.transform.pos.as_array());
         if toggle_texture_mode(false) {
             shader.set_int("aTexMode", 1);
             if self.material.map_kd.id != 0 {

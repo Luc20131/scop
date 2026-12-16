@@ -2,18 +2,18 @@ use std::collections::HashSet;
 
 use glfw::{GamepadAxis, Joystick, Key};
 
-use crate::math::dual_quaternions::DualQuaternion;
 use crate::math::math_utils::radians;
 use crate::math::matrix::Matrix4;
-use crate::math::quaternions::Quaternion;
+use crate::math::quaternions::{self, Quaternion};
 use crate::math::vec3::Vec3;
-use crate::utils::movement_sys::{Movement, MovementSys};
+use crate::utils::movement_sys::MovementSys;
+use crate::utils::transform::Transform;
 
 pub struct Camera {
-    pub pos: Vec3,
     pub view: Matrix4<f32>,
     pub speed: f32,
     pub proj_matrix: Matrix4<f32>,
+    pub transform: Transform,
     mv_sys: MovementSys,
 }
 
@@ -21,7 +21,7 @@ impl Camera {
     /// init Camera at (0.0, 0.0, 0.0)
     pub fn new(proj_matrix: &Matrix4<f32>) -> Self {
         Camera {
-            pos: Vec3::new(0.0, 0.0, 0.0),
+            transform: Transform::default(),
             view: Matrix4::<f32>::look_at(
                 Vec3::new(0.0, 0.0, -1.0),
                 Vec3::new(0.0, 0.0, 0.0),
@@ -33,38 +33,38 @@ impl Camera {
         }
     }
 
-    /// change Camera orientation with Quaternion
-    pub fn rotate_cam(&mut self, dq: DualQuaternion) {
-        // let q = dq * self.mv_sys.d_q * dq.conjugate();
-        // let p = (q.real, -q.dual.x, -q.dual.y);
+    /// change Camera orientation with Quaternion without compute look_at
+    pub fn rotate_cam(&mut self, q: Quaternion) {
+        self.transform.rotate(q);
     }
 
     pub fn update_camera_pos(&mut self) {
         // self.view = Matrix4::<f32>::look_at(
-        //     self.mv_sys.pos().clone(),
+        //     self.transform.pos.clone(),
         //     Vec3::new(0.0, 0.0, 1.0),
-        //     self.mv_sys.up.clone(),
+        //     self.transform.up.clone(),
         // );
     }
 
     pub fn move_cam(&mut self, pos: Vec3, angles: f32, axis: Vec3) {
-        let mut tmp = DualQuaternion::from_coord_and_angle_axis(pos, angles, axis);
-        self.rotate_cam(tmp);
-        tmp.real.normalize();
-        tmp.dual.normalize();
+        // let mut tmp = DualQuaternion::from_coord_and_angle_axis(pos, angles, axis);
+        // self.rotate_cam(tmp);
+        // tmp.real.normalize();
+        // tmp.dual.normalize();
         // self.mv_sys.up.q_rotate(&tmp.real);
         // self.mv_sys.front.q_rotate(&tmp.real);
         // self.mv_sys.right.q_rotate(&tmp.real);
     }
 
     pub fn input_check(&mut self, keys_state: &HashSet<Key>, joystick: &Joystick, delta_time: f32) {
-        // if keys_state.contains(&self.mv_sys.binds.rotate_positive_y) {
-        //     self.move_cam(
-        //         self.mv_sys.pos(),
-        //         radians(self.mv_sys.d_q.real.y + 1.0 * delta_time),
-        //         self.mv_sys.up,
-        //     );
-        // } else if joystick.is_present() {
+        if keys_state.contains(&self.mv_sys.binds.rotate_positive_y) {
+            self.rotate_cam(Quaternion::from_angle_axis(
+                radians(15.0) * self.speed,
+                self.transform.up,
+            ));
+            dbg!(self.transform.rotation);
+        }
+        // else if joystick.is_present() {
         //     let right_x = joystick.get_axes()[GamepadAxis::AxisLeftY as usize];
         //     if right_x > 0.2 {
         //         self.pos.z += self.speed * delta_time;
